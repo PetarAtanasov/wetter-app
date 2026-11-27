@@ -13,6 +13,9 @@
   /* Schrift */
   --text: #ffffff;                          /* normale Schrift: weiß */
   --text-leise: rgba(255, 255, 255, 0.8);   /* leise Schrift: Weiß 80 % */
+  /* Nicht gewählte Sprache / Ansicht. Gewünscht waren 70 %, aber auf dem
+     Sonnen-Verlauf am Handy ergibt das nur 3.2:1. Mit 80 % sind es mind. 4.6:1. */
+  --text-knopf: rgba(255, 255, 255, 0.8);
   --rot: #d52b1e;                           /* Schweizer Rot: der eine Akzent */
   --schrift-titel: 1.25rem;                 /* 20px am Handy, 24px am Laptop */
   --schrift-temp: clamp(3rem, 1.5rem + 7vw, 4rem); /* Handy: 48–64px, je nach Breite */
@@ -158,8 +161,9 @@ body[data-wetter="gewitter"] { background: var(--verlauf-gewitter); }
   pointer-events: none;
   overflow: hidden;
   /* Position und Größe der Sonne (Handy: klein, halb außerhalb der Ecke) */
-  --sx: 30px;     /* Abstand der Sonnenmitte vom rechten Rand */
-  --sy: 40px;     /* Abstand der Sonnenmitte vom oberen Rand */
+  /* Sonne weit in der Ecke: sonst ist der Sprach-Umschalter oben rechts zu hell hinterlegt */
+  --sx: 0px;      /* Abstand der Sonnenmitte vom rechten Rand */
+  --sy: 10px;     /* Abstand der Sonnenmitte vom oberen Rand */
   --sg: 260px;    /* Größe der Sonne inklusive Glow */
 }
 
@@ -479,24 +483,113 @@ body[data-wetter="nebel"] .wetter-effekt::after {
   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.25));
 }
 
-/* Datum: leise, wird nie gekürzt, schiebt die Suche nach rechts.
-   min-height 44px: gleiche Zeilenhöhe wie das Suchfeld */
+/* Datum: wird nie gekürzt.
+   min-height 44px: gleiche Zeilenhöhe wie das Suchfeld.
+   min-width: Platz für das längste Datum UND den Offline-Hinweis in allen
+   drei Sprachen. So rückt der Sprach-Umschalter daneben nie zur Seite. */
 .kopf-datum {
+  position: relative;               /* der Offline-Hinweis sitzt darunter */
   display: flex;
   align-items: center;
   min-height: 44px;
-  margin-right: auto;
+  min-width: 9.75rem;               /* gemessen: längster Text 154px ("Hors ligne · données de 22 h 45") */
   font-size: 1.0625rem;
   font-weight: 600;
+  line-height: 1.2;
   color: var(--text);
   white-space: nowrap;
   flex-shrink: 0;
 }
 
+/* "Offline · Stand 14:05": klein unter dem Datum, nimmt keinen Platz ein */
+.offline-hinweis {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  font-size: 0.6875rem;             /* 11px */
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--text-leise);
+}
+
+/* --- Text-Knöpfe: "DE · FR · IT" und "Städte / Berge" ---
+   Schlicht: nur Text. Aktiv = weiß und fett, sonst 70 % Weiß. */
+.sprachen,
+.ansicht {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* Die Sprache steht direkt neben dem Datum und schiebt den Rest nach rechts */
+.sprachen {
+  margin-right: auto;
+}
+
+.sprachen .trenner,
+.ansicht .trenner {
+  font-size: 0.875rem;
+}
+
+.text-knopf {
+  /* Spalte: Text + unsichtbare fette Kopie (siehe ::after) */
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;                 /* gut zu treffen mit dem Finger */
+  padding: 0 6px;
+  font: inherit;
+  font-size: 0.875rem;              /* 14px */
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--text-knopf);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Unsichtbare fette Kopie des Textes: hält die Breite der fetten Schrift frei.
+   So wird der Knopf beim Aktivieren nicht breiter, und nichts springt. */
+.text-knopf::after {
+  content: attr(data-fett);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 700;
+}
+
+.text-knopf:hover {
+  color: var(--text);
+}
+
+.text-knopf[aria-pressed="true"] {
+  color: var(--text);
+  font-weight: 700;
+  cursor: default;
+}
+
+/* Rechte Seite des Kopfs: Städte/Berge + Suche.
+   Am Handy eine eigene, volle Zeile. */
+.kopf-rechts {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--a2);
+  min-width: 0;
+}
+
+/* Platz für den längsten Text ("Villes / Montagne", 133px): nichts springt beim Sprachwechsel */
+.ansicht {
+  min-width: 8.6rem;
+  margin-left: -6px;                /* Text bündig mit der Flagge darüber */
+}
+
 /* ===== 7) Suchfeld mit Lupe ===== */
 .suche {
   position: relative;               /* die Lupe sitzt im Feld */
-  flex: 1 1 100%;                   /* am Handy: ganze Breite, eigene Zeile */
+  flex: 1 1 auto;                   /* am Handy: der Rest der Zeile */
   min-width: 0;
 }
 
@@ -717,14 +810,44 @@ body[data-wetter="nebel"] .wetter-effekt::after {
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
 }
 
-/* Temperatur: feste Mindestbreite, damit der Text beim Laden nicht wächst */
-.marker-temp {
+/* Name, Temperatur (und Schnee) bilden immer EINE Gruppe ohne Lücke.
+   Beim Laden wird der Text breiter ("–°" -> "-13°"). Damit dabei nichts wandert,
+   bleibt immer die Seite beim Punkt fest:
+   - rechts vom Punkt (r, or, ur): der Text wächst nach rechts, ganz von selbst.
+   - links vom Punkt (l, ol, ul): wir bauen von rechts nach links auf (direction: rtl).
+     row-reverse hält trotzdem die Reihenfolge "Andermatt 9° ●". */
+.marker[data-seite$="l"] {
+  direction: rtl;
+  flex-direction: row-reverse;
+}
+
+.marker[data-seite$="l"] > * {
+  direction: ltr;                   /* der Text selbst bleibt normal ("-13°") */
+}
+
+/* Mittig über/unter dem Punkt (o, u): hier hilft das nicht, darum bekommt die
+   Temperatur feste Mindestbreite. Der freie Rest steht am äußeren Ende. */
+.marker[data-seite="o"] .marker-temp,
+.marker[data-seite="u"] .marker-temp {
   min-width: 2.2em;
 }
 
-/* Steht der Text links vom Punkt, rückt die Temperatur an den Punkt */
-.marker[data-seite$="l"] .marker-temp {
-  text-align: right;
+/* Berge: Schneehöhe klein und dünn, nur auf der breiten Karte (sonst kein Platz).
+   Gleiche Farbe wie der Name: auf der Karte braucht es das für genug Kontrast.
+   Bei 0 cm (Klasse "ohne") steht nichts da: "0 cm" überall wirkt unruhig.
+   Auf der breiten Karte stehen Bergnamen nie mittig (o/u), darum springt nichts. */
+.marker-schnee {
+  display: none;
+  font-size: 0.85em;
+  font-weight: 400;
+}
+
+.landkarte[data-modus="gross"] .marker-schnee {
+  display: block;
+}
+
+.landkarte[data-modus="gross"] .marker-schnee.ohne {
+  display: none;
 }
 
 /* Breite Karte: etwas größere Schrift und Icon */
@@ -935,6 +1058,17 @@ body[data-wetter="nebel"] .wetter-effekt::after {
   background: var(--balken);
 }
 
+/* Berge: Neuschnee des Tages ("12 cm") klein über dem rechten Ende des Balkens.
+   Steht frei (absolute), damit die Zeile gleich hoch bleibt. */
+.tag-schnee {
+  position: absolute;
+  right: 0;
+  bottom: 7px;
+  font-size: 0.6875rem;             /* 11px */
+  line-height: 1;
+  white-space: nowrap;
+}
+
 /* Auf hellerer Fläche (Maus, gewählt) wird leise Schrift weiß,
    damit der Kontrast mind. 4.5:1 bleibt */
 .tag:hover .leise,
@@ -1042,6 +1176,17 @@ body[data-wetter="nebel"] .wetter-effekt::after {
 
   .kopf {
     flex-wrap: nowrap;
+  }
+
+  /* Laptop: Städte/Berge + Suche rechts in derselben Zeile */
+  .kopf-rechts {
+    flex: 0 1 auto;
+    gap: var(--a4);
+  }
+
+  .ansicht {
+    justify-content: flex-end;      /* rückt an die Suche heran */
+    margin-left: 0;
   }
 
   .suche {

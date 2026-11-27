@@ -6,26 +6,54 @@
 // 1) Feste Daten
 // Die 12 Städte auf der Karte. "id" steht später in der Adresse (#zuerich).
 // Die erste Stadt (Zürich) ist beim Start gewählt.
+// "name" gibt es in drei Sprachen (de, fr, it). Die id bleibt immer gleich.
 // "seite" sagt, wo der Text neben dem Punkt steht, damit sich nichts überdeckt:
 //   r = rechts, l = links, o = oben, u = unten,
 //   or / ol / ur / ul = schräg (z.B. "or" = oben rechts)
 //   klein = schmale Karte (Name + Temperatur), gross = breite Karte (mit Icon, größer)
 // Die Seiten sind per Skript geprüft: kein Text überdeckt einen anderen,
-// auch nicht, wenn eine Stadt gewählt ist.
+// in allen drei Sprachen und auch dann, wenn eine Stadt gewählt ist.
+// Außerdem steht jede Beschriftung klar näher an ihrem eigenen Punkt als an fremden.
 const STAEDTE = [
-  { id: "zuerich", name: "Zürich", lat: 47.37, lon: 8.54, seite: { klein: "u", gross: "r" } },
-  { id: "bern", name: "Bern", lat: 46.95, lon: 7.45, seite: { klein: "u", gross: "r" } },
-  { id: "basel", name: "Basel", lat: 47.56, lon: 7.59, seite: { klein: "o", gross: "l" } },
-  { id: "genf", name: "Genf", lat: 46.20, lon: 6.14, seite: { klein: "r", gross: "r" } },
-  { id: "lausanne", name: "Lausanne", lat: 46.52, lon: 6.63, seite: { klein: "r", gross: "r" } },
-  { id: "luzern", name: "Luzern", lat: 47.05, lon: 8.31, seite: { klein: "ur", gross: "r" } },
-  { id: "st-gallen", name: "St. Gallen", lat: 47.42, lon: 9.38, seite: { klein: "o", gross: "r" } },
-  { id: "lugano", name: "Lugano", lat: 46.00, lon: 8.95, seite: { klein: "r", gross: "r" } },
-  { id: "chur", name: "Chur", lat: 46.85, lon: 9.53, seite: { klein: "r", gross: "r" } },
-  { id: "sion", name: "Sion", lat: 46.23, lon: 7.36, seite: { klein: "r", gross: "r" } },
-  { id: "neuchatel", name: "Neuchâtel", lat: 46.99, lon: 6.93, seite: { klein: "o", gross: "l" } },
-  { id: "aarau", name: "Aarau", lat: 47.39, lon: 8.04, seite: { klein: "l", gross: "u" } },
+  { id: "zuerich", name: { de: "Zürich", fr: "Zurich", it: "Zurigo" }, lat: 47.37, lon: 8.54, seite: { klein: "u", gross: "u" } },
+  { id: "bern", name: { de: "Bern", fr: "Berne", it: "Berna" }, lat: 46.95, lon: 7.45, seite: { klein: "u", gross: "u" } },
+  { id: "basel", name: { de: "Basel", fr: "Bâle", it: "Basilea" }, lat: 47.56, lon: 7.59, seite: { klein: "o", gross: "r" } },
+  { id: "genf", name: { de: "Genf", fr: "Genève", it: "Ginevra" }, lat: 46.20, lon: 6.14, seite: { klein: "ur", gross: "r" } },
+  { id: "lausanne", name: { de: "Lausanne", fr: "Lausanne", it: "Losanna" }, lat: 46.52, lon: 6.63, seite: { klein: "r", gross: "r" } },
+  { id: "luzern", name: { de: "Luzern", fr: "Lucerne", it: "Lucerna" }, lat: 47.05, lon: 8.31, seite: { klein: "r", gross: "r" } },
+  { id: "st-gallen", name: { de: "St. Gallen", fr: "Saint-Gall", it: "San Gallo" }, lat: 47.42, lon: 9.38, seite: { klein: "o", gross: "r" } },
+  { id: "lugano", name: { de: "Lugano", fr: "Lugano", it: "Lugano" }, lat: 46.00, lon: 8.95, seite: { klein: "r", gross: "r" } },
+  { id: "chur", name: { de: "Chur", fr: "Coire", it: "Coira" }, lat: 46.85, lon: 9.53, seite: { klein: "r", gross: "r" } },
+  { id: "sion", name: { de: "Sion", fr: "Sion", it: "Sion" }, lat: 46.23, lon: 7.36, seite: { klein: "r", gross: "r" } },
+  { id: "neuchatel", name: { de: "Neuchâtel", fr: "Neuchâtel", it: "Neuchâtel" }, lat: 46.99, lon: 6.93, seite: { klein: "o", gross: "l" } },
+  { id: "aarau", name: { de: "Aarau", fr: "Aarau", it: "Aarau" }, lat: 47.39, lon: 8.04, seite: { klein: "l", gross: "l" } },
 ];
+
+// Die Bergorte. "hoehe" = Meter über Meer: Open-Meteo rechnet die Temperatur
+// für genau diese Höhe. Die Namen sind in allen Sprachen gleich.
+// seite "klein: null" = auf der schmalen Karte nicht zeigen (zu wenig Platz).
+// Arosa liegt so nah bei Davos, dass auf keiner Karte klar wäre, welcher Punkt
+// wohin gehört. Arosa steht darum nicht auf der Karte, ist aber über die Suche
+// (in der Berge-Ansicht) und die Adresse #berg-arosa erreichbar.
+// Auf der breiten Karte stehen Bergnamen nie mittig (o/u), siehe style.css.
+const BERGE = [
+  { id: "berg-zermatt", name: "Zermatt", lat: 46.020, lon: 7.749, hoehe: 1620, seite: { klein: "ur", gross: "ur" } },
+  { id: "berg-saas-fee", name: "Saas-Fee", lat: 46.109, lon: 7.929, hoehe: 1800, seite: { klein: "r", gross: "r" } },
+  { id: "berg-verbier", name: "Verbier", lat: 46.096, lon: 7.228, hoehe: 1500, seite: { klein: "l", gross: "l" } },
+  { id: "berg-jungfraujoch", name: "Jungfraujoch", lat: 46.547, lon: 7.985, hoehe: 3463, seite: { klein: "l", gross: "ul" } },
+  { id: "berg-grindelwald", name: "Grindelwald", lat: 46.624, lon: 8.041, hoehe: 1034, seite: { klein: null, gross: "ol" } },
+  { id: "berg-engelberg", name: "Engelberg", lat: 46.821, lon: 8.401, hoehe: 1000, seite: { klein: null, gross: "l" } },
+  { id: "berg-andermatt", name: "Andermatt", lat: 46.636, lon: 8.594, hoehe: 1444, seite: { klein: "ol", gross: "r" } },
+  { id: "berg-davos", name: "Davos", lat: 46.802, lon: 9.836, hoehe: 1560, seite: { klein: "l", gross: "l" } },
+  { id: "berg-st-moritz", name: "St. Moritz", lat: 46.498, lon: 9.839, hoehe: 1822, seite: { klein: "u", gross: "l" } },
+  { id: "berg-arosa", name: "Arosa", lat: 46.778, lon: 9.676, hoehe: 1775, seite: { klein: null, gross: null } },
+  { id: "berg-saentis", name: "Säntis", lat: 47.249, lon: 9.343, hoehe: 2502, seite: { klein: "r", gross: "r" } },
+  { id: "berg-pilatus", name: "Pilatus", lat: 46.979, lon: 8.255, hoehe: 2128, seite: { klein: "r", gross: "r" } },
+];
+
+// Jeder Ort weiß, ob er eine Stadt oder ein Berg ist
+STAEDTE.forEach((ort) => { ort.art = "stadt"; });
+BERGE.forEach((ort) => { ort.art = "berg"; });
 
 // Projektion: Breite/Länge (lat/lon) -> x/y auf der Karte (viewBox 0 0 1000 641)
 const KARTE = { lon0: 5.956259562595619, lat0: 47.80080240881932, k: 0.6845471059286887, s: 323.8461560973705 };
@@ -36,71 +64,263 @@ const NAMEN_AB = 540;
 // Adresse (#ort) für einen gesuchten Ort. Er steht NICHT auf der Karte,
 // sondern nur in der Detailansicht.
 const SUCH_ID = "ort";
+const SPRACHEN = ["de", "fr", "it"];
 
-const TAGE_KURZ = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
-const TAGE_LANG = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
-const MONATE_KURZ = ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."];
+// 2) Alle Texte in drei Sprachen
+// Neue Texte immer in ALLEN drei Sprachen eintragen.
+const TEXTE = {
+  de: {
+    locale: "de-CH",                 // für Datum und Wochentage
+    titel: "Wetter Schweiz",
+    flagge: "Schweiz",
+    sprache: "Sprache",
+    ansicht: "Ansicht",
+    staedte: "Städte",
+    berge: "Berge",
+    karteStadt: "Karte der Schweiz: Stadt wählen",
+    karteBerg: "Karte der Schweiz: Bergort wählen",
+    suchLabel: "Ort in der Schweiz suchen",
+    platzhalter: "Ort suchen …",
+    suchen: "Suchen",
+    tage5: "5 Tage",
+    heute: "Heute",                  // kurz, in der Tageszeile
+    heuteLang: "Heute",              // zum Vorlesen
+    gefuehlt: "Gefühlt",
+    wind: "Wind",
+    feuchte: "Feuchte",
+    regen: "Regen",
+    schneehoehe: "Schneehöhe",
+    neuschnee: "Neuschnee",
+    hoch: "H",                       // kurz für Höchstwert
+    tief: "T",                       // kurz für Tiefstwert
+    hochLang: "Höchstwert",
+    tiefLang: "Tiefstwert",
+    grad: "Grad",
+    // Zum Vorlesen in der Tageszeile: "14 bis 8 Grad"
+    spanne: (hoch, tief) => `${hoch} bis ${tief} Grad`,
+    sonnenauf: "Sonnenaufgang",
+    sonnenunter: "Sonnenuntergang",
+    meter: "m ü. M.",                // Meter über Meer
+    keineDaten: "noch keine Wetterdaten",
+    // Uhrzeit so, wie man sie in der Sprache schreibt
+    uhr: (zeit) => zeit,
+    // Offline-Hinweis. "datum" gibt es nur, wenn die Daten nicht von heute sind.
+    offline: (zeit, datum) => (datum ? `Offline · Stand ${datum}, ${zeit}` : `Offline · Stand ${zeit}`),
+    update: "Neue Version · Neu laden",
+    nochmal: "Erneut versuchen",
+    nichtGefunden: "Ort nicht gefunden.",
+    leer: "Bitte gib einen Ort ein.",
+    keinInternet: "Keine Verbindung zum Wetter-Server. Bitte prüfe dein Internet.",
+    server: "Der Server antwortet nicht. Bitte später nochmal versuchen.",
+    wetter: {
+      klarTag: "Klarer Himmel", klarNacht: "Klar", leicht: "Leicht bewölkt", bewoelkt: "Bewölkt",
+      nebel: "Nebel", niesel: "Nieselregen", regen: "Regen", schnee: "Schnee",
+      schauer: "Regenschauer", schneeschauer: "Schneeschauer", gewitter: "Gewitter", keine: "Keine Angabe",
+    },
+  },
+  fr: {
+    locale: "fr-CH",
+    titel: "Météo Suisse",
+    flagge: "Suisse",
+    sprache: "Langue",
+    ansicht: "Affichage",
+    staedte: "Villes",
+    berge: "Montagne",
+    karteStadt: "Carte de la Suisse : choisir une ville",
+    karteBerg: "Carte de la Suisse : choisir un lieu de montagne",
+    suchLabel: "Rechercher un lieu en Suisse",
+    platzhalter: "Rechercher …",
+    suchen: "Rechercher",
+    tage5: "5 jours",
+    heute: "Auj.",
+    heuteLang: "Aujourd’hui",
+    gefuehlt: "Ressenti",
+    wind: "Vent",
+    feuchte: "Humidité",
+    regen: "Pluie",
+    schneehoehe: "Enneigement",
+    neuschnee: "Neige fraîche",
+    hoch: "max",
+    tief: "min",
+    hochLang: "maximum",
+    tiefLang: "minimum",
+    grad: "degrés",
+    spanne: (hoch, tief) => `max ${hoch} degrés, min ${tief} degrés`,
+    sonnenauf: "Lever du soleil",
+    sonnenunter: "Coucher du soleil",
+    meter: "m s. m.",
+    keineDaten: "pas encore de données météo",
+    uhr: (zeit) => zeit.replace(":", " h "),   // "14 h 05"
+    offline: (zeit, datum) => (datum ? `Hors ligne · ${datum}, ${zeit}` : `Hors ligne · données de ${zeit}`),
+    update: "Nouvelle version · Recharger",
+    nochmal: "Réessayer",
+    nichtGefunden: "Lieu introuvable.",
+    leer: "Veuillez saisir un lieu.",
+    keinInternet: "Pas de connexion au serveur météo. Vérifiez votre connexion Internet.",
+    server: "Le serveur ne répond pas. Veuillez réessayer plus tard.",
+    wetter: {
+      klarTag: "Ciel dégagé", klarNacht: "Dégagé", leicht: "Peu nuageux", bewoelkt: "Nuageux",
+      nebel: "Brouillard", niesel: "Bruine", regen: "Pluie", schnee: "Neige",
+      schauer: "Averses", schneeschauer: "Averses de neige", gewitter: "Orage", keine: "Pas de données",
+    },
+  },
+  it: {
+    locale: "it-CH",
+    titel: "Meteo Svizzera",
+    flagge: "Svizzera",
+    sprache: "Lingua",
+    ansicht: "Vista",
+    staedte: "Città",
+    berge: "Montagna",
+    karteStadt: "Mappa della Svizzera: scegli una città",
+    karteBerg: "Mappa della Svizzera: scegli una località di montagna",
+    suchLabel: "Cerca una località in Svizzera",
+    platzhalter: "Cerca …",
+    suchen: "Cerca",
+    tage5: "5 giorni",
+    heute: "Oggi",
+    heuteLang: "Oggi",
+    gefuehlt: "Percepita",
+    wind: "Vento",
+    feuchte: "Umidità",
+    regen: "Pioggia",
+    schneehoehe: "Neve al suolo",
+    neuschnee: "Neve fresca",
+    hoch: "max",
+    tief: "min",
+    hochLang: "massima",
+    tiefLang: "minima",
+    grad: "gradi",
+    spanne: (hoch, tief) => `massima ${hoch} gradi, minima ${tief} gradi`,
+    sonnenauf: "Alba",
+    sonnenunter: "Tramonto",
+    meter: "m s.l.m.",
+    keineDaten: "ancora nessun dato meteo",
+    uhr: (zeit) => zeit,
+    offline: (zeit, datum) => (datum ? `Offline · dati: ${datum}, ${zeit}` : `Offline · dati delle ${zeit}`),
+    update: "Nuova versione · Ricarica",
+    nochmal: "Riprova",
+    nichtGefunden: "Località non trovata.",
+    leer: "Inserisci una località.",
+    keinInternet: "Nessuna connessione al server meteo. Controlla la connessione Internet.",
+    server: "Il server non risponde. Riprova più tardi.",
+    wetter: {
+      klarTag: "Cielo sereno", klarNacht: "Sereno", leicht: "Poco nuvoloso", bewoelkt: "Nuvoloso",
+      nebel: "Nebbia", niesel: "Pioviggine", regen: "Pioggia", schnee: "Neve",
+      schauer: "Rovesci", schneeschauer: "Rovesci di neve", gewitter: "Temporale", keine: "Nessun dato",
+    },
+  },
+};
 
-// Fehlermeldungen (immer auf Deutsch)
-const TEXT_NICHT_GEFUNDEN = "Ort nicht gefunden.";
-const TEXT_LEER = "Bitte gib einen Ort ein.";
-const TEXT_KEIN_INTERNET = "Keine Verbindung zum Wetter-Server. Bitte prüfe dein Internet.";
-const TEXT_SERVER = "Der Server antwortet nicht. Bitte später nochmal versuchen.";
-const SEITEN_TITEL = "Wetter Schweiz";
-
-// 2) Elemente aus dem HTML holen
+// 3) Elemente aus dem HTML holen
 const formular = document.getElementById("such-formular");
 const eingabe = document.getElementById("stadt-eingabe");
 const ueberschrift = document.getElementById("stadt-name");
 const meldung = document.getElementById("meldung");
 const nochmalKnopf = document.getElementById("nochmal-knopf");
+const updateKnopf = document.getElementById("update-knopf");
 const heuteDatum = document.getElementById("heute-datum");
+const offlineHinweis = document.getElementById("offline-hinweis");
 const landkarte = document.querySelector(".landkarte");
 const buehne = document.querySelector(".buehne");
 const markerEbene = document.getElementById("marker-ebene");
 const ueberschriftName = document.getElementById("stadt-titel");
-const ueberschriftDatum = document.getElementById("stadt-datum");
+const ueberschriftZusatz = document.getElementById("stadt-datum");
 const temperatur = document.getElementById("temperatur");
 const temperaturTief = document.getElementById("temperatur-tief");
 const wetterIcon = document.querySelector("#wetter-icon use");
 const beschreibung = document.getElementById("beschreibung");
 const detailsZeile = document.getElementById("details-zeile");
 const tageListe = document.getElementById("vorhersage");
+const sprachKnoepfe = document.querySelectorAll("[data-sprache]");
+const ansichtKnoepfe = document.querySelectorAll("[data-ansicht]");
 
-// 3) Zustand: was gerade ausgewählt ist
-let gewaehlteId = STAEDTE[0].id; // welche Stadt gerade gezeigt wird
+// 4) Zustand: was gerade ausgewählt ist
+let sprache = startSprache();    // "de", "fr" oder "it"
+let ansicht = "stadt";           // "stadt" = Städte-Karte, "berg" = Berge-Karte
+let gewaehlteId = STAEDTE[0].id; // welcher Ort gerade gezeigt wird
 let gewaehlterTag = 0;           // 0 = heute, 1–4 = spätere Tage
 let gesuchterOrt = null;         // zuletzt gesuchter Ort (nicht auf der Karte)
+let letzteStadt = STAEDTE[0].id; // dorthin führt der Knopf "Städte"
+let letzterBerg = BERGE[0].id;   // dorthin führt der Knopf "Berge"
 let meldungsTimer = null;
 // Zähler für Suchen: So erkennen wir, ob eine Antwort veraltet ist
 // (eine ältere Antwort darf nie eine neuere überschreiben)
 let anfrageNummer = 0;
+// Lädt gerade eine Gruppe (Städte / Berge)? Dann nicht nochmal anfragen.
+const laedtGerade = { stadt: false, berg: false };
+// Ist das Laden einer Gruppe fehlgeschlagen? Dann gibt es "Erneut versuchen".
+const fehlerBei = { stadt: false, berg: false };
 
-// 4) Wettercode (Zahl von Open-Meteo) -> Icon, Text und Hintergrund-Art
+// 5) Sprache: Startsprache, Texte, Namen und Datum
+// Startsprache: zuerst die gespeicherte Wahl, sonst die Sprache des Browsers
+function startSprache() {
+  try {
+    const gespeichert = localStorage.getItem("sprache");
+    if (SPRACHEN.includes(gespeichert)) return gespeichert;
+  } catch (fehler) {
+    // Speicher blockiert: dann eben die Browser-Sprache
+  }
+  const browser = (navigator.language || "de").slice(0, 2).toLowerCase();
+  return browser === "fr" || browser === "it" ? browser : "de";
+}
+
+// Die Texte der aktuellen Sprache, z.B. text().wind -> "Wind" / "Vent" / "Vento"
+function text() {
+  return TEXTE[sprache];
+}
+
+// Name eines Ortes in der aktuellen Sprache (Berge haben nur einen Namen)
+function ortName(ort) {
+  return typeof ort.name === "string" ? ort.name : ort.name[sprache];
+}
+
+// Erster Buchstabe groß: "mer. 12 nov." -> "Mer. 12 nov."
+function gross(wort) {
+  return wort.charAt(0).toUpperCase() + wort.slice(1);
+}
+
+// Datum -> "Di., 10. Nov." / "Mar. 10 nov." / "Mar 10 nov"
+function kurzesDatum(datum) {
+  return gross(datum.toLocaleDateString(text().locale, { weekday: "short", day: "numeric", month: "short" }));
+}
+
+// Datum -> "Di" / "Mar." / "Mar" (für die Tageszeilen)
+function kurzerTag(datum) {
+  return gross(datum.toLocaleDateString(text().locale, { weekday: "short" }));
+}
+
+// Datum -> "Dienstag, 10. November" (zum Vorlesen)
+function langesDatum(datum) {
+  return datum.toLocaleDateString(text().locale, { weekday: "long", day: "numeric", month: "long" });
+}
+
+// 6) Wettercode (Zahl von Open-Meteo) -> Icon, Text und Hintergrund-Art
 //    istTag = false: nachts zeigen wir den Mond statt der Sonne
 function wetterBeschreibung(code, istTag = true) {
-  if (code == null) return { icon: null, text: "Keine Angabe", art: null };
+  const w = text().wetter;
+  if (code == null) return { icon: null, text: w.keine, art: null };
   if (code === 0) {
     return istTag
-      ? { icon: "i-sonne", text: "Klarer Himmel", art: "sonne" }
-      : { icon: "i-mond", text: "Klar", art: "nacht" };
+      ? { icon: "i-sonne", text: w.klarTag, art: "sonne" }
+      : { icon: "i-mond", text: w.klarNacht, art: "nacht" };
   }
   if (code <= 2) {
     return istTag
-      ? { icon: "i-sonne-wolke", text: "Leicht bewölkt", art: "sonne" }
-      : { icon: "i-mond-wolke", text: "Leicht bewölkt", art: "nacht" };
+      ? { icon: "i-sonne-wolke", text: w.leicht, art: "sonne" }
+      : { icon: "i-mond-wolke", text: w.leicht, art: "nacht" };
   }
-  if (code === 3) return { icon: "i-wolken", text: "Bewölkt", art: "wolken" };
-  if (code <= 48) return { icon: "i-nebel", text: "Nebel", art: "nebel" };
-  if (code <= 57) return { icon: "i-regen", text: "Nieselregen", art: "regen" };
-  if (code <= 67) return { icon: "i-regen", text: "Regen", art: "regen" };
-  if (code <= 77) return { icon: "i-schnee", text: "Schnee", art: "schnee" };
-  if (code <= 82) return { icon: "i-regen", text: "Regenschauer", art: "regen" };
-  if (code <= 86) return { icon: "i-schnee", text: "Schneeschauer", art: "schnee" };
-  return { icon: "i-gewitter", text: "Gewitter", art: "gewitter" };
+  if (code === 3) return { icon: "i-wolken", text: w.bewoelkt, art: "wolken" };
+  if (code <= 48) return { icon: "i-nebel", text: w.nebel, art: "nebel" };
+  if (code <= 57) return { icon: "i-regen", text: w.niesel, art: "regen" };
+  if (code <= 67) return { icon: "i-regen", text: w.regen, art: "regen" };
+  if (code <= 77) return { icon: "i-schnee", text: w.schnee, art: "schnee" };
+  if (code <= 82) return { icon: "i-regen", text: w.schauer, art: "regen" };
+  if (code <= 86) return { icon: "i-schnee", text: w.schneeschauer, art: "schnee" };
+  return { icon: "i-gewitter", text: w.gewitter, art: "gewitter" };
 }
 
-// 5) Kleine Helfer
+// 7) Kleine Helfer
 // Temperatur als "12°". Fehlt der Wert, kommt "–°"
 function grad(wert) {
   return wert == null ? "–°" : `${Math.round(wert)}°`;
@@ -116,14 +336,20 @@ function mitEinheit(wert, einheit) {
   return wert == null ? "–" : `${Math.round(wert)} ${einheit}`;
 }
 
-// "2026-11-12" -> Datum-Objekt (mittags, damit die Zeitzone nichts verschiebt)
-function datumAus(text) {
-  return new Date(text + "T12:00");
+// Schneehöhe kommt in Metern: 0.45 -> "45 cm"
+function schneeAusMetern(meter) {
+  return meter == null ? "–" : mitEinheit(meter * 100, "cm");
 }
 
-// Datum -> "Di 10. Nov."
-function kurzesDatum(datum) {
-  return `${TAGE_KURZ[datum.getDay()]} ${datum.getDate()}. ${MONATE_KURZ[datum.getMonth()]}`;
+// Höhe eines Ortes: "3463 m ü. M." (leer, wenn unbekannt)
+function hoehenText(ort) {
+  const hoehe = ort.hoehe != null ? ort.hoehe : (ort.wetter && ort.wetter.elevation);
+  return hoehe == null ? "" : `${Math.round(hoehe)} ${text().meter}`;
+}
+
+// "2026-11-12" -> Datum-Objekt (mittags, damit die Zeitzone nichts verschiebt)
+function datumAus(wert) {
+  return new Date(wert + "T12:00");
 }
 
 // "2026-11-12T07:24" -> "07:24". Fehlt der Wert, kommt "–"
@@ -131,10 +357,26 @@ function uhrzeit(wert) {
   return wert ? wert.slice(11, 16) : "–";
 }
 
-// Einen Ort über seine id finden: eine der 12 Städte oder der gesuchte Ort
+// Das heutige Datum am Ort als "2026-11-12" (so schreibt Open-Meteo die Tage).
+// Trick: Die schwedische Schreibweise ("sv-SE") ist genau Jahr-Monat-Tag.
+function heuteAmOrt(wetter) {
+  try {
+    return new Date().toLocaleDateString("sv-SE", { timeZone: wetter.timezone });
+  } catch (fehler) {
+    return new Date().toLocaleDateString("sv-SE"); // unbekannte Zeitzone: unsere eigene
+  }
+}
+
+// Sind die Daten von heute? Alte Daten (z.B. offline nach 2 Tagen)
+// dürfen den ersten Tag nicht "Heute" nennen.
+function sindVonHeute(wetter) {
+  return wetter.daily.time[0] === heuteAmOrt(wetter);
+}
+
+// Einen Ort über seine id finden: Stadt, Berg oder der gesuchte Ort
 function findeOrt(id) {
   if (id === SUCH_ID) return gesuchterOrt;
-  return STAEDTE.find((ort) => ort.id === id);
+  return STAEDTE.find((ort) => ort.id === id) || BERGE.find((ort) => ort.id === id);
 }
 
 // Ein Icon in ein <use>-Element setzen (oder leeren)
@@ -160,10 +402,10 @@ function neuesIcon(name) {
 }
 
 // Ein <span> mit Klasse und Text bauen
-function neuesSpan(klasse, text) {
+function neuesSpan(klasse, inhalt) {
   const span = document.createElement("span");
   if (klasse) span.className = klasse;
-  span.textContent = text;
+  span.textContent = inhalt;
   return span;
 }
 
@@ -175,9 +417,9 @@ function aufKarte(lat, lon) {
   };
 }
 
-// 6) Meldungen: schweben über dem Panel und verschwinden nach 5 Sekunden
-function zeigeMeldung(text) {
-  meldung.textContent = text;
+// 8) Meldungen: schweben über dem Panel und verschwinden nach 5 Sekunden
+function zeigeMeldung(inhalt) {
+  meldung.textContent = inhalt;
   clearTimeout(meldungsTimer);
   meldungsTimer = setTimeout(() => {
     meldung.textContent = "";
@@ -187,56 +429,75 @@ function zeigeMeldung(text) {
 function zeigeFehler(fehler) {
   if (fehler.name === "TimeoutError") {
     // Zu lange gewartet (Timeout nach 10 Sekunden)
-    zeigeMeldung(TEXT_SERVER);
+    zeigeMeldung(text().server);
   } else if (fehler instanceof TypeError) {
     // fetch wirft einen TypeError, wenn gar keine Verbindung möglich ist
-    zeigeMeldung(TEXT_KEIN_INTERNET);
-  } else if (fehler.name === "Error" && fehler.message) {
-    // unsere eigenen Meldungen (z.B. "Ort nicht gefunden.")
-    zeigeMeldung(fehler.message);
+    zeigeMeldung(text().keinInternet);
+  } else if (fehler.message === "nicht-gefunden") {
+    zeigeMeldung(text().nichtGefunden);
   } else {
     // z.B. kaputte Antwort vom Server
-    zeigeMeldung(TEXT_SERVER);
+    zeigeMeldung(text().server);
   }
 }
 
-// 7) Daten aus dem Internet holen
-// Eine Adresse abrufen und als JS-Objekt zurückgeben (max. 10 Sekunden warten)
-async function holeJson(url) {
+// 9) Daten aus dem Internet holen
+// Eine Adresse abrufen (max. 10 Sekunden warten)
+async function holeAntwort(url) {
   const antwort = await fetch(url, { signal: AbortSignal.timeout(10000) });
   if (!antwort.ok) {
-    throw new Error(TEXT_SERVER);
+    throw new Error("server");
   }
-  return antwort.json();
+  return antwort;
 }
 
-// Wetter für ALLE Städte in EINER Anfrage holen.
-// Die Antwort ist eine Liste, ein Eintrag pro Stadt, in derselben Reihenfolge.
-async function holeWetter(liste) {
+// Wetter für eine ganze Liste von Orten in EINER Anfrage holen.
+// art = "stadt" oder "berg". Berge bekommen ihre Höhe und Schneewerte.
+// Die Antwort ist eine Liste, ein Eintrag pro Ort, in derselben Reihenfolge.
+async function holeWetter(liste, art) {
   const breiten = liste.map((ort) => ort.lat).join(",");
   const laengen = liste.map((ort) => ort.lon).join(",");
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${breiten}&longitude=${laengen}`
-    + `&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day`
-    + `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset`
-    + `&timezone=auto&forecast_days=5`;
-  const daten = await holeJson(url);
+  let url = `https://api.open-meteo.com/v1/forecast?latitude=${breiten}&longitude=${laengen}`;
+  if (art === "berg") {
+    // Genaue Höhe mitschicken (nur wenn wir sie für alle Orte kennen)
+    if (liste.every((ort) => ort.hoehe != null)) {
+      url += `&elevation=${liste.map((ort) => ort.hoehe).join(",")}`;
+    }
+    url += `&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code,is_day,snow_depth`
+      + `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,snowfall_sum`;
+  } else {
+    url += `&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day`
+      + `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset`;
+  }
+  url += `&timezone=auto&forecast_days=5`;
+
+  const antwort = await holeAntwort(url);
+  // Kommt die Antwort aus dem Offline-Speicher? Das schreibt sw.js dazu.
+  const ausCache = antwort.headers.get("X-Aus-Cache") === "ja";
+  const daten = await antwort.json();
   // Bei nur einem Ort schickt Open-Meteo ein einzelnes Objekt statt einer Liste
-  return Array.isArray(daten) ? daten : [daten];
+  const ergebnis = Array.isArray(daten) ? daten : [daten];
+  ergebnis.forEach((eintrag) => {
+    eintrag.ausCache = ausCache;
+  });
+  return ergebnis;
 }
 
-// Ortsname -> Koordinaten, nur in der Schweiz (countryCode=CH)
+// Ortsname -> Koordinaten, nur in der Schweiz (countryCode=CH),
+// Name in der aktuellen Sprache
 async function sucheOrtInDerSchweiz(name) {
   const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}`
-    + `&countryCode=CH&count=1&language=de`;
-  const daten = await holeJson(url);
+    + `&countryCode=CH&count=1&language=${sprache}`;
+  const antwort = await holeAntwort(url);
+  const daten = await antwort.json();
   if (!daten.results || daten.results.length === 0) {
-    throw new Error(TEXT_NICHT_GEFUNDEN);
+    throw new Error("nicht-gefunden");
   }
   return daten.results[0]; // die beste Übereinstimmung
 }
 
-// 8) Aufräumen: Früher wurde ein gesuchter Ort als "meinOrt" gespeichert.
-//    Den alten Eintrag im Browser löschen wir, damit nichts übrig bleibt.
+// Aufräumen: Früher wurde ein gesuchter Ort als "meinOrt" gespeichert.
+// Den alten Eintrag im Browser löschen wir, damit nichts übrig bleibt.
 function loescheAltenOrt() {
   try {
     localStorage.removeItem("meinOrt");
@@ -245,10 +506,12 @@ function loescheAltenOrt() {
   }
 }
 
-// 9) Die Karte mit den Markern
-// Für jede Stadt einen Link bauen: <a href="#zuerich">Punkt, Icon, Name, Temperatur</a>
+// 10) Die Karte mit den Markern
+// Für jeden Ort (Städte UND Berge) einen Link bauen:
+// <a href="#zuerich">Punkt, Icon, Name, Temperatur (bei Bergen: Schnee)</a>
+// Es wird immer nur die Gruppe der aktuellen Ansicht gezeigt.
 function baueKarte() {
-  STAEDTE.forEach((ort) => {
+  [...STAEDTE, ...BERGE].forEach((ort) => {
     const punkt = aufKarte(ort.lat, ort.lon);
     const eintrag = document.createElement("li");
     const link = document.createElement("a");
@@ -261,7 +524,11 @@ function baueKarte() {
 
     const markerPunkt = neuesSpan("marker-punkt", "");
     markerPunkt.setAttribute("aria-hidden", "true");
-    link.append(markerPunkt, neuesIcon(null), neuesSpan("marker-name", ort.name), neuesSpan("marker-temp", "–°"));
+    link.append(markerPunkt, neuesIcon(null), neuesSpan("marker-name", ortName(ort)), neuesSpan("marker-temp", "–°"));
+    if (ort.art === "berg") {
+      // "ohne" = noch kein Schnee bekannt: unsichtbar (siehe style.css)
+      link.append(neuesSpan("marker-schnee ohne", "0 cm"));
+    }
 
     eintrag.append(link);
     markerEbene.append(eintrag);
@@ -270,12 +537,15 @@ function baueKarte() {
   fuelleKarte();
 }
 
-// Temperaturen, Icons und Vorlese-Text in die Marker schreiben
+// Namen, Temperaturen, Icons und Vorlese-Text in die Marker schreiben
 function fuelleKarte() {
   markerEbene.querySelectorAll(".marker").forEach((link) => {
     const ort = findeOrt(link.dataset.id);
+    const name = ortName(ort);
     const temp = link.querySelector(".marker-temp");
+    const schnee = link.querySelector(".marker-schnee");
     const icon = link.querySelector(".ic use");
+    link.querySelector(".marker-name").textContent = name;
 
     if (ort.wetter) {
       const jetzt = ort.wetter.current;
@@ -283,18 +553,30 @@ function fuelleKarte() {
       temp.textContent = grad(jetzt.temperature_2m);
       setzeIcon(icon, wetter.icon);
       // Vorlesen z.B.: "Zürich, 12 Grad, Leicht bewölkt"
-      const gradText = jetzt.temperature_2m == null ? "–" : `${zahl(jetzt.temperature_2m)} Grad`;
-      link.setAttribute("aria-label", `${ort.name}, ${gradText}, ${wetter.text}`);
+      const gradText = jetzt.temperature_2m == null ? "–" : `${zahl(jetzt.temperature_2m)} ${text().grad}`;
+      let vorlesen = `${name}, ${gradText}, ${wetter.text}`;
+      if (schnee) {
+        // Schneehöhe nur zeigen, wenn es Schnee hat (sonst wirkt "0 cm" unruhig)
+        const cm = jetzt.snow_depth == null ? 0 : Math.round(jetzt.snow_depth * 100);
+        schnee.textContent = `${cm} cm`;
+        schnee.classList.toggle("ohne", cm === 0);
+        vorlesen += `, ${text().schneehoehe} ${schneeAusMetern(jetzt.snow_depth)}`;
+      }
+      link.setAttribute("aria-label", vorlesen);
     } else {
       temp.textContent = "–°";
+      if (schnee) {
+        schnee.textContent = "0 cm";
+        schnee.classList.add("ohne");
+      }
       setzeIcon(icon, null);
-      link.setAttribute("aria-label", `${ort.name}, noch keine Wetterdaten`);
+      link.setAttribute("aria-label", `${name}, ${text().keineDaten}`);
     }
   });
   markiereKarte();
 }
 
-// Die gewählte Stadt markieren (aria-current="true").
+// Den gewählten Ort markieren (aria-current="true").
 // Ist ein gesuchter Ort gewählt, ist kein Marker markiert.
 function markiereKarte() {
   markerEbene.querySelectorAll(".marker").forEach((link) => {
@@ -307,15 +589,20 @@ function markiereKarte() {
 }
 
 // Schmale oder breite Karte? Danach richtet sich, wo die Beschriftungen stehen.
+// Außerdem: nur die Marker der aktuellen Ansicht (Städte oder Berge) zeigen.
 function setzeSeiten() {
-  const modus = buehne.clientWidth >= NAMEN_AB ? "gross" : "klein";
-  landkarte.dataset.modus = modus;
+  const groesse = buehne.clientWidth >= NAMEN_AB ? "gross" : "klein";
+  landkarte.dataset.modus = groesse;
   markerEbene.querySelectorAll(".marker").forEach((link) => {
-    link.dataset.seite = findeOrt(link.dataset.id).seite[modus];
+    const ort = findeOrt(link.dataset.id);
+    const seite = ort.seite[groesse]; // null = in dieser Größe kein Platz
+    link.dataset.seite = seite || "";
+    // Das <li> um den Link ausblenden: dann ist er auch nicht mit Tab erreichbar
+    link.parentElement.hidden = ort.art !== ansicht || !seite;
   });
 }
 
-// 10) Die Detailansicht
+// 11) Die Detailansicht
 // Die 5 Tageszeilen einmal bauen (Buttons). Danach werden sie nur noch gefüllt.
 function baueTage() {
   for (let i = 0; i < 5; i++) {
@@ -326,12 +613,13 @@ function baueTage() {
     knopf.setAttribute("aria-pressed", "false");
     knopf.addEventListener("click", () => waehleTag(i));
 
+    // Balken mit kleiner Schnee-Angabe darüber (nur bei Bergen gefüllt)
     const balken = neuesSpan("balken", "");
     balken.setAttribute("aria-hidden", "true");
-    balken.append(neuesSpan("balken-fuellung", ""));
+    balken.append(neuesSpan("balken-fuellung", ""), neuesSpan("tag-schnee leise", ""));
 
     knopf.append(
-      neuesSpan("tag-name", i === 0 ? "Heute" : "–"),
+      neuesSpan("tag-name", "–"),
       neuesIcon(null),
       neuesSpan("tag-tief leise", "–°"),
       balken,
@@ -343,8 +631,12 @@ function baueTage() {
 }
 
 // Die 5 Tageszeilen mit Werten füllen (oder Platzhalter zeigen)
-function fuelleTage(tage) {
+function fuelleTage(tage, ort) {
+  const t = text();
   const knoepfe = tageListe.querySelectorAll(".tag");
+  const istBerg = ort.art === "berg";
+  // Alte Daten (aus dem Speicher): der erste Tag heißt dann nicht "Heute"
+  const aktuell = !ort.wetter || sindVonHeute(ort.wetter);
 
   // Kältester und wärmster Wert der 5 Tage: daran messen wir die Balken.
   // Fehlende Werte (null) zählen nicht mit.
@@ -362,13 +654,15 @@ function fuelleTage(tage) {
 
   knoepfe.forEach((knopf, i) => {
     const fuellung = knopf.querySelector(".balken-fuellung");
+    const schnee = knopf.querySelector(".tag-schnee");
     const icon = knopf.querySelector(".ic use");
 
     // Keine Daten: Platzhalter, Knopf nicht klickbar
     if (!tage || !tage.time[i]) {
-      knopf.querySelector(".tag-name").textContent = i === 0 ? "Heute" : "–";
+      knopf.querySelector(".tag-name").textContent = i === 0 && aktuell ? t.heute : "–";
       knopf.querySelector(".tag-tief").textContent = "–°";
       knopf.querySelector(".tag-hoch").textContent = "–°";
+      schnee.textContent = "";
       setzeIcon(icon, null);
       fuellung.hidden = true;
       knopf.disabled = true;
@@ -382,10 +676,17 @@ function fuelleTage(tage) {
     const hoch = tage.temperature_2m_max[i];
     const wetter = wetterBeschreibung(tage.weather_code[i], true);
 
-    knopf.querySelector(".tag-name").textContent = i === 0 ? "Heute" : TAGE_KURZ[datum.getDay()];
+    const istHeute = i === 0 && aktuell;
+    knopf.querySelector(".tag-name").textContent = istHeute ? t.heute : kurzerTag(datum);
     knopf.querySelector(".tag-tief").textContent = grad(tief);
     knopf.querySelector(".tag-hoch").textContent = grad(hoch);
     setzeIcon(icon, wetter.icon);
+
+    // Berge: Neuschnee des Tages, z.B. "12 cm". Nur zeigen, wenn mehr als 0 cm.
+    // (Die Angabe steht frei über dem Balken, darum springt dabei nichts.)
+    const cm = istBerg && tage.snowfall_sum && tage.snowfall_sum[i] != null ? Math.round(tage.snowfall_sum[i]) : 0;
+    const neuschnee = cm > 0 ? `${cm} cm` : "";
+    schnee.textContent = neuschnee;
 
     // Balken: links = wie weit der Tiefstwert vom kältesten Wert weg ist (in %).
     // Höchstens "100 % - 4px", damit der Balken nie aus der Spur ragt.
@@ -399,12 +700,11 @@ function fuelleTage(tage) {
 
     knopf.disabled = false;
     knopf.setAttribute("aria-pressed", i === gewaehlterTag ? "true" : "false");
-    // Vorlesen z.B.: "Mittwoch, 12. Nov.: Regen, 14 bis 8 Grad"
-    const tagName = i === 0 ? "Heute" : TAGE_LANG[datum.getDay()];
-    knopf.setAttribute(
-      "aria-label",
-      `${tagName}, ${datum.getDate()}. ${MONATE_KURZ[datum.getMonth()]}: ${wetter.text}, ${zahl(hoch)} bis ${zahl(tief)} Grad`
-    );
+    // Vorlesen z.B.: "Heute, Mittwoch, 12. November: Regen, 14 bis 8 Grad"
+    const tagName = istHeute ? `${t.heuteLang}, ${langesDatum(datum)}` : langesDatum(datum);
+    let vorlesen = `${tagName}: ${wetter.text}, ${t.spanne(zahl(hoch), zahl(tief))}`;
+    if (istBerg && tage.snowfall_sum) vorlesen += `, ${t.neuschnee} ${mitEinheit(tage.snowfall_sum[i], "cm")}`;
+    knopf.setAttribute("aria-label", vorlesen);
   });
 }
 
@@ -423,8 +723,8 @@ function sonnenTeil(tage, index) {
   auf.setAttribute("aria-hidden", "true");
   ab.setAttribute("aria-hidden", "true");
   teil.append(
-    auf, neuesSpan("nur-vorlesen", "Sonnenaufgang "), uhrzeit(tage.sunrise[index]), " ",
-    ab, neuesSpan("nur-vorlesen", "Sonnenuntergang "), uhrzeit(tage.sunset[index])
+    auf, neuesSpan("nur-vorlesen", text().sonnenauf + " "), uhrzeit(tage.sunrise[index]), " ",
+    ab, neuesSpan("nur-vorlesen", text().sonnenunter + " "), uhrzeit(tage.sunset[index])
   );
   return teil;
 }
@@ -442,22 +742,45 @@ function zeigeDetails(teile) {
   });
 }
 
-// Die ganze Detailansicht für die gewählte Stadt und den gewählten Tag füllen
+// "Offline · Stand 14:05" im Kopf zeigen, wenn die Daten aus dem Speicher kommen.
+// Sind sie nicht von heute: mit Datum, z.B. "Offline · Stand 8. Nov., 14:05".
+function zeigeOfflineHinweis(wetter) {
+  if (wetter && wetter.ausCache) {
+    const t = text();
+    const zeit = t.uhr(uhrzeit(wetter.current.time));
+    let datum = "";
+    if (!sindVonHeute(wetter)) {
+      datum = datumAus(wetter.current.time.slice(0, 10))
+        .toLocaleDateString(t.locale, { day: "numeric", month: "short" });
+    }
+    offlineHinweis.textContent = t.offline(zeit, datum);
+    offlineHinweis.hidden = false;
+  } else {
+    offlineHinweis.hidden = true;
+  }
+}
+
+// Die ganze Detailansicht für den gewählten Ort und den gewählten Tag füllen
 function zeigeDetail() {
+  const t = text();
   const ort = findeOrt(gewaehlteId);
-  ueberschriftName.textContent = ort.name;
-  ueberschriftName.title = ort.name; // voller Name beim Drüberfahren, falls gekürzt
-  document.title = `${ort.name} – ${SEITEN_TITEL}`;
+  const name = ortName(ort);
+  const istBerg = ort.art === "berg";
+  ueberschriftName.textContent = name;
+  ueberschriftName.title = name; // voller Name beim Drüberfahren, falls gekürzt
+  document.title = `${name} – ${t.titel}`;
+  zeigeOfflineHinweis(ort.wetter);
 
   // Noch keine Daten (lädt noch oder Fehler): Platzhalter in gleicher Höhe
   if (!ort.wetter) {
-    ueberschriftDatum.textContent = "";
+    // Bei Bergen kennen wir die Höhe schon vorher
+    ueberschriftZusatz.textContent = istBerg && hoehenText(ort) ? `· ${hoehenText(ort)}` : "";
     temperatur.textContent = "–°";
     temperaturTief.textContent = "";
     setzeIcon(wetterIcon, null);
     beschreibung.textContent = "–";
     detailsZeile.textContent = "–";
-    fuelleTage(null);
+    fuelleTage(null, ort);
     return;
   }
 
@@ -470,46 +793,67 @@ function zeigeDetail() {
     const wetter = wetterBeschreibung(jetzt.weather_code, jetzt.is_day === 1);
     const hoch = tage.temperature_2m_max[0];
     const tief = tage.temperature_2m_min[0];
-    ueberschriftDatum.textContent = "";
+    // Berge: Höhe neben dem Namen. Städte: nichts.
+    // Alte Daten (nicht von heute): stattdessen das Datum, damit klar ist, wann.
+    if (!sindVonHeute(ort.wetter)) {
+      ueberschriftZusatz.textContent = `· ${kurzesDatum(datumAus(tage.time[0]))}`;
+    } else {
+      ueberschriftZusatz.textContent = istBerg && hoehenText(ort) ? `· ${hoehenText(ort)}` : "";
+    }
     temperatur.textContent = grad(jetzt.temperature_2m);
     temperaturTief.textContent = "";
     setzeIcon(wetterIcon, wetter.icon);
 
     // "Leicht bewölkt · H 14° T 6°" (für Screenreader ausgeschrieben)
     beschreibung.textContent = "";
-    const kurz = neuesSpan("", ` · H ${grad(hoch)} T ${grad(tief)}`);
+    const kurz = neuesSpan("", ` · ${t.hoch} ${grad(hoch)} ${t.tief} ${grad(tief)}`);
     kurz.setAttribute("aria-hidden", "true");
     beschreibung.append(
       wetter.text,
       kurz,
-      neuesSpan("nur-vorlesen", `, Höchstwert ${grad(hoch)}, Tiefstwert ${grad(tief)}`)
+      neuesSpan("nur-vorlesen", `, ${t.hochLang} ${grad(hoch)}, ${t.tiefLang} ${grad(tief)}`)
     );
 
-    zeigeDetails([
-      detailTeil("Gefühlt", grad(jetzt.apparent_temperature)),
-      detailTeil("Wind", mitEinheit(jetzt.wind_speed_10m, "km/h")),
-      detailTeil("Feuchte", mitEinheit(jetzt.relative_humidity_2m, "%")),
-      sonnenTeil(tage, 0),
-    ]);
+    if (istBerg) {
+      zeigeDetails([
+        detailTeil(t.schneehoehe, schneeAusMetern(jetzt.snow_depth)),
+        detailTeil(t.neuschnee, mitEinheit(tage.snowfall_sum[0], "cm")),
+        detailTeil(t.wind, mitEinheit(jetzt.wind_speed_10m, "km/h")),
+      ]);
+    } else {
+      zeigeDetails([
+        detailTeil(t.gefuehlt, grad(jetzt.apparent_temperature)),
+        detailTeil(t.wind, mitEinheit(jetzt.wind_speed_10m, "km/h")),
+        detailTeil(t.feuchte, mitEinheit(jetzt.relative_humidity_2m, "%")),
+        sonnenTeil(tage, 0),
+      ]);
+    }
   } else {
     // Ein späterer Tag: Höchst- / Tiefstwert und Regen-Wahrscheinlichkeit
     const wetter = wetterBeschreibung(tage.weather_code[i], true);
-    ueberschriftDatum.textContent = `· ${kurzesDatum(datumAus(tage.time[i]))}`;
+    ueberschriftZusatz.textContent = `· ${kurzesDatum(datumAus(tage.time[i]))}`;
     temperatur.textContent = grad(tage.temperature_2m_max[i]);
     temperaturTief.textContent = `/ ${grad(tage.temperature_2m_min[i])}`;
     setzeIcon(wetterIcon, wetter.icon);
     beschreibung.textContent = wetter.text;
 
-    zeigeDetails([
-      detailTeil("Regen", mitEinheit(tage.precipitation_probability_max[i], "%")),
-      sonnenTeil(tage, i),
-    ]);
+    if (istBerg) {
+      const teile = [detailTeil(t.neuschnee, mitEinheit(tage.snowfall_sum[i], "cm"))];
+      if (hoehenText(ort)) teile.push(neuesSpan("detail-teil", hoehenText(ort)));
+      teile.push(detailTeil(t.regen, mitEinheit(tage.precipitation_probability_max[i], "%")));
+      zeigeDetails(teile);
+    } else {
+      zeigeDetails([
+        detailTeil(t.regen, mitEinheit(tage.precipitation_probability_max[i], "%")),
+        sonnenTeil(tage, i),
+      ]);
+    }
   }
 
-  fuelleTage(tage);
+  fuelleTage(tage, ort);
 }
 
-// 11) Hintergrund passend zum angezeigten Wetter (body[data-wetter])
+// 12) Hintergrund passend zum angezeigten Wetter (body[data-wetter])
 function setzeHintergrund() {
   const ort = findeOrt(gewaehlteId);
   let wetter = null;
@@ -535,8 +879,8 @@ function aktualisiereAlles() {
   setzeHintergrund();
 }
 
-// 12) Stadt wählen – gesteuert über die Adresse (#zuerich, #ort).
-//     So funktionieren Links und die Zurück-Taste.
+// 13) Ort wählen – gesteuert über die Adresse (#zuerich, #berg-zermatt, #ort).
+//     So funktionieren Links und die Zurück-Taste, auch zwischen Städten und Bergen.
 // Die id aus der Adresse lesen. Kaputte Adressen (z.B. "#%E0") ergeben "".
 function leseAdresse() {
   try {
@@ -546,12 +890,21 @@ function leseAdresse() {
   }
 }
 
-function zeigeGewaehlteStadt() {
+function zeigeGewaehltenOrt() {
   // Unbekannt oder leer (oder #ort ohne Suchergebnis, z.B. nach Neuladen): Zürich
   const ort = findeOrt(leseAdresse()) || STAEDTE[0];
   gewaehlteId = ort.id;
-  gewaehlterTag = 0; // eine neue Stadt beginnt immer mit "Heute"
+  gewaehlterTag = 0; // ein neuer Ort beginnt immer mit "Heute"
+  // Stadt oder Berg? Danach richtet sich die Karte.
+  ansicht = ort.art;
+  if (ort.id !== SUCH_ID) {
+    if (ort.art === "berg") letzterBerg = ort.id;
+    else letzteStadt = ort.id;
+  }
+  zeigeAnsicht();
   aktualisiereAlles();
+  // Daten der Gruppe laden, falls noch nicht da (Berge erst beim ersten Mal)
+  ladeGruppe(ansicht);
   // Der Fokus bleibt, wo er ist (z.B. auf dem angeklickten Marker)
 }
 
@@ -559,21 +912,115 @@ function zeigeGewaehlteStadt() {
 // "hashchange"-Ereignis, dann zeigen wir ihn direkt an.
 function oeffne(id) {
   if (location.hash === "#" + id) {
-    zeigeGewaehlteStadt();
+    zeigeGewaehltenOrt();
   } else {
     location.hash = id;
   }
 }
 
-// 13) Einen Tag auswählen (0 = heute)
+// 14) Einen Tag auswählen (0 = heute)
 function waehleTag(index) {
   gewaehlterTag = index;
   zeigeDetail();
   setzeHintergrund();
 }
 
-// 14) Suche: nur Orte in der Schweiz.
-// Ist der gefundene Ort eine der 12 Städte? (fast gleiche Koordinaten, < 0.02°)
+// 15) Ansicht wechseln: Städte oder Berge
+// Der Knopf ändert nur die Adresse. So geht die Zurück-Taste zur vorherigen Ansicht.
+function wechsleAnsicht(neu) {
+  if (neu === ansicht) return;
+  oeffne(neu === "berg" ? letzterBerg : letzteStadt);
+}
+
+// Knöpfe "Städte / Berge" und Karte zur aktuellen Ansicht passend zeigen
+function zeigeAnsicht() {
+  ansichtKnoepfe.forEach((knopf) => {
+    knopf.setAttribute("aria-pressed", knopf.dataset.ansicht === ansicht ? "true" : "false");
+  });
+  landkarte.setAttribute("aria-label", ansicht === "berg" ? text().karteBerg : text().karteStadt);
+  setzeSeiten();
+  zeigeNochmalKnopf();
+}
+
+// "Erneut versuchen" nur zeigen, wenn die Gruppe der aktuellen Ansicht fehlt
+function zeigeNochmalKnopf() {
+  nochmalKnopf.hidden = !fehlerBei[ansicht];
+  nochmalKnopf.disabled = laedtGerade[ansicht];
+}
+
+// 16) Sprache wechseln: alles neu beschriften (ohne neue Anfrage ans Internet)
+// Text eines Text-Knopfs setzen. "data-fett" hält Platz für die fette Schrift frei,
+// damit nichts springt, wenn der Knopf aktiv (fett) wird.
+function setzeKnopfText(knopf, inhalt) {
+  knopf.textContent = inhalt;
+  knopf.dataset.fett = inhalt;
+}
+
+// Alle festen Texte der Seite in der aktuellen Sprache setzen
+function beschrifteSeite() {
+  const t = text();
+  document.documentElement.lang = sprache;
+  // data-text="schluessel": der sichtbare Text
+  document.querySelectorAll("[data-text]").forEach((element) => {
+    if (element.classList.contains("text-knopf")) {
+      setzeKnopfText(element, t[element.dataset.text]);
+    } else {
+      element.textContent = t[element.dataset.text];
+    }
+  });
+  // data-text-label="schluessel": das unsichtbare aria-label
+  document.querySelectorAll("[data-text-label]").forEach((element) => {
+    element.setAttribute("aria-label", t[element.dataset.textLabel]);
+  });
+  eingabe.placeholder = t.platzhalter;
+  heuteDatum.textContent = kurzesDatum(new Date());
+  sprachKnoepfe.forEach((knopf) => {
+    knopf.setAttribute("aria-pressed", knopf.dataset.sprache === sprache ? "true" : "false");
+  });
+}
+
+function setzeSprache(neu) {
+  if (neu === sprache) return;
+  sprache = neu;
+  try {
+    localStorage.setItem("sprache", neu);
+  } catch (fehler) {
+    // Speicher blockiert: die Wahl gilt dann nur bis zum Neuladen
+  }
+  if (gesuchterOrt) holeSuchNamen(gesuchterOrt);
+  beschrifteSeite();
+  zeigeAnsicht();
+  fuelleKarte();
+  zeigeDetail();
+  // Eine offene Meldung ist noch in der alten Sprache: weg damit
+  meldung.textContent = "";
+}
+
+// Den Namen des gesuchten Ortes in der neuen Sprache holen (z.B. Genf -> Genève).
+// Einmal geholte Namen merken wir uns. Offline bleibt einfach der alte Name stehen.
+async function holeSuchNamen(ort) {
+  const sp = sprache;
+  if (ort.namen[sp]) {
+    ort.name = ort.namen[sp];
+    return;
+  }
+  if (!ort.geoId) return;
+  try {
+    const antwort = await holeAntwort(`https://geocoding-api.open-meteo.com/v1/get?id=${ort.geoId}&language=${sp}`);
+    const daten = await antwort.json();
+    if (!daten.name) return;
+    ort.namen[sp] = daten.name;
+  } catch (fehler) {
+    return; // kein Netz: alter Name bleibt
+  }
+  // Inzwischen eine andere Sprache oder ein anderer Ort? Dann nichts ändern.
+  if (sprache !== sp || gesuchterOrt !== ort) return;
+  ort.name = ort.namen[sp];
+  if (gewaehlteId === SUCH_ID) zeigeDetail();
+}
+
+// 17) Suche: nur Orte in der Schweiz.
+// Ist der gefundene Ort einer von unseren? (fast gleiche Koordinaten, < 0.02°)
 function istGleicherOrt(ort, treffer) {
   return Math.abs(ort.lat - treffer.latitude) < 0.02 && Math.abs(ort.lon - treffer.longitude) < 0.02;
 }
@@ -588,21 +1035,23 @@ function setzeSucht(aktiv) {
   }
 }
 
-async function suche(text) {
+async function suche(eingegeben) {
   anfrageNummer++;                 // neue Anfrage = neue Nummer
   const nummer = anfrageNummer;    // die merken wir uns für diese Suche
+  const art = ansicht;             // Städte-Ansicht sucht Städte, Berge-Ansicht Berge
   setzeSucht(true);
 
   // a) Nur das Laden steht im "try". Fehler hier = Netz oder Server.
   let treffer;
-  let stadt;
+  let bekannt;
   let wetter = null;
   try {
-    treffer = await sucheOrtInDerSchweiz(text);
-    stadt = STAEDTE.find((ort) => istGleicherOrt(ort, treffer));
-    if (!stadt && nummer === anfrageNummer) {
+    treffer = await sucheOrtInDerSchweiz(eingegeben);
+    const liste = art === "berg" ? BERGE : STAEDTE;
+    bekannt = liste.find((ort) => istGleicherOrt(ort, treffer));
+    if (!bekannt && nummer === anfrageNummer) {
       // Anderer Ort: sein Wetter einzeln laden (gleiche Werte wie die Karte)
-      [wetter] = await holeWetter([{ lat: treffer.latitude, lon: treffer.longitude }]);
+      [wetter] = await holeWetter([{ lat: treffer.latitude, lon: treffer.longitude, hoehe: treffer.elevation }], art);
     }
   } catch (fehler) {
     if (nummer === anfrageNummer) {
@@ -617,12 +1066,16 @@ async function suche(text) {
   // b) Danach zeichnen (ein Fehler hier ist ein Programmfehler, keine Netz-Meldung)
   eingabe.value = "";
   meldung.textContent = ""; // eine alte Meldung (z.B. "Ort nicht gefunden.") gilt nicht mehr
-  if (stadt) {
-    // Eine der 12 Städte: einfach diese wählen
-    oeffne(stadt.id);
+  if (bekannt) {
+    // Einer unserer Orte: einfach diesen wählen
+    oeffne(bekannt.id);
   } else {
     // Anderer Ort: nur in der Detailansicht zeigen, NICHT auf der Karte
-    gesuchterOrt = { id: SUCH_ID, name: treffer.name, lat: treffer.latitude, lon: treffer.longitude, wetter };
+    // geoId + namen: damit der Name beim Sprachwechsel übersetzt werden kann
+    gesuchterOrt = {
+      id: SUCH_ID, art, name: treffer.name, lat: treffer.latitude, lon: treffer.longitude,
+      hoehe: treffer.elevation, wetter, seite: {}, geoId: treffer.id, namen: { [sprache]: treffer.name },
+    };
     oeffne(SUCH_ID);
   }
   // Fokus auf den Namen: der Screenreader liest vor, was jetzt gezeigt wird
@@ -632,62 +1085,137 @@ async function suche(text) {
 // Enter oder Klick auf die Lupe
 formular.addEventListener("submit", (event) => {
   event.preventDefault(); // verhindert, dass die Seite neu lädt
-  const text = eingabe.value.trim();
-  if (text === "") {
+  const eingegeben = eingabe.value.trim();
+  if (eingegeben === "") {
     anfrageNummer++; // laufende ältere Suchen verwerfen
     setzeSucht(false);
-    zeigeMeldung(TEXT_LEER);
+    zeigeMeldung(text().leer);
     return;
   }
-  suche(text);
+  suche(eingegeben);
 });
 
-// 15) Start: alle 12 Städte in EINER Anfrage laden
-async function ladeAlle() {
+// 18) Laden: alle Orte einer Gruppe (Städte oder Berge) in EINER Anfrage.
+// Städte beim Start, Berge erst beim ersten Wechsel in die Berge-Ansicht.
+async function ladeGruppe(art) {
+  const liste = art === "berg" ? BERGE : STAEDTE;
+  if (laedtGerade[art] || liste[0].wetter) return; // lädt schon oder ist schon da
+  laedtGerade[art] = true;
   // Hatte "Erneut versuchen" den Fokus? Dann setzen wir ihn danach sinnvoll.
   const knopfHatteFokus = document.activeElement === nochmalKnopf;
-  nochmalKnopf.disabled = true; // während des Ladens nicht nochmal drückbar
+  zeigeNochmalKnopf(); // während des Ladens nicht nochmal drückbar
 
   // a) Nur das Laden steht im "try"
   let daten;
   try {
-    daten = await holeWetter(STAEDTE);
+    daten = await holeWetter(liste, art);
   } catch (fehler) {
-    // Platzhalter bleiben stehen, Meldung + "Erneut versuchen" erscheinen
-    zeigeFehler(fehler);
-    nochmalKnopf.disabled = false;
-    nochmalKnopf.hidden = false;
-    if (knopfHatteFokus) nochmalKnopf.focus();
+    laedtGerade[art] = false;
+    fehlerBei[art] = true;
+    // Platzhalter bleiben stehen. Meldung zeigen, wenn diese Gruppe gerade sichtbar ist.
+    if (art === ansicht) zeigeFehler(fehler);
+    zeigeNochmalKnopf();
+    if (knopfHatteFokus && !nochmalKnopf.hidden) nochmalKnopf.focus();
     return;
   }
+  laedtGerade[art] = false;
+  fehlerBei[art] = false;
 
   // b) Danach zeichnen
-  STAEDTE.forEach((ort, i) => {
-    ort.wetter = daten[i] || null; // jede Antwort gehört zur Stadt an derselben Stelle
+  liste.forEach((ort, i) => {
+    ort.wetter = daten[i] || null; // jede Antwort gehört zum Ort an derselben Stelle
   });
   meldung.textContent = ""; // eine alte Fehlermeldung gilt nicht mehr
-  nochmalKnopf.hidden = true;
-  nochmalKnopf.disabled = false;
+  zeigeNochmalKnopf();
   fuelleKarte();
   zeigeDetail();
   setzeHintergrund();
-  // Der Knopf ist jetzt weg: Fokus auf den Marker der gewählten Stadt
-  if (knopfHatteFokus) {
+  // Der Knopf ist jetzt weg: Fokus auf den Marker des gewählten Ortes
+  if (knopfHatteFokus && nochmalKnopf.hidden) {
     const marker = markerEbene.querySelector('[aria-current="true"]');
     if (marker) marker.focus();
   }
 }
 
-// 16) Ereignisse und Start
-nochmalKnopf.addEventListener("click", ladeAlle);
-window.addEventListener("hashchange", zeigeGewaehlteStadt);
+// Das Internet ist zurück: Daten, die aus dem Speicher kamen, still neu laden.
+// Klappt es, verschwindet der Offline-Hinweis. Klappt es nicht, bleibt alles, wie es ist.
+async function ladeStillNeu() {
+  for (const art of ["stadt", "berg"]) {
+    const liste = art === "berg" ? BERGE : STAEDTE;
+    if (laedtGerade[art] || !liste[0].wetter || !liste[0].wetter.ausCache) continue;
+    laedtGerade[art] = true;
+    try {
+      const daten = await holeWetter(liste, art);
+      if (!daten[0].ausCache) {
+        liste.forEach((ort, i) => {
+          ort.wetter = daten[i] || null;
+        });
+      }
+    } catch (fehler) {
+      // still: die alten Daten bleiben
+    }
+    laedtGerade[art] = false;
+  }
+  // Auch der gesuchte Ort
+  const ort = gesuchterOrt;
+  if (ort && ort.wetter && ort.wetter.ausCache) {
+    try {
+      const [wetter] = await holeWetter([ort], ort.art);
+      if (!wetter.ausCache && gesuchterOrt === ort) ort.wetter = wetter;
+    } catch (fehler) {
+      // still
+    }
+  }
+  fuelleKarte();
+  zeigeDetail();
+  setzeHintergrund();
+}
+
+// 19) Offline-App: den Service Worker (sw.js) anmelden.
+// Nicht bei file:// (dort gibt es keine Service Worker).
+function starteOfflineApp() {
+  if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
+  // Beim allerersten Besuch steuert sw.js die Seite noch nicht. Sobald er
+  // übernimmt, laden wir die Wetterdaten einmal still nach: dann liegen sie
+  // im Offline-Speicher bereit.
+  // Lief die Seite schon mit einem älteren sw.js, ist eine neue Version da:
+  // dann dezent "Neue Version · Neu laden" anbieten (schwebt, nimmt keinen Platz ein).
+  const warSchonDa = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (warSchonDa) {
+      updateKnopf.hidden = false;
+      return;
+    }
+    holeWetter(STAEDTE, "stadt").catch(() => {});
+    if (BERGE[0].wetter) holeWetter(BERGE, "berg").catch(() => {});
+  }, { once: true });
+  // Relativer Pfad: funktioniert auch unter einem Unterordner (GitHub Pages)
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {
+      // Kein Service Worker möglich: die App läuft trotzdem, nur nicht offline
+    });
+  });
+}
+
+// 20) Ereignisse und Start
+nochmalKnopf.addEventListener("click", () => ladeGruppe(ansicht)); // lädt die fehlende Gruppe
+updateKnopf.addEventListener("click", () => location.reload());
+window.addEventListener("online", ladeStillNeu);
+window.addEventListener("hashchange", zeigeGewaehltenOrt);
+sprachKnoepfe.forEach((knopf) => {
+  knopf.addEventListener("click", () => setzeSprache(knopf.dataset.sprache));
+});
+ansichtKnoepfe.forEach((knopf) => {
+  knopf.addEventListener("click", () => wechsleAnsicht(knopf.dataset.ansicht));
+});
 // Karte wird breiter/schmaler: Beschriftungen neu ausrichten
 new ResizeObserver(setzeSeiten).observe(buehne);
 
-// Los geht's: Platzhalter sofort zeigen, dann die Daten holen
+// Los geht's: Texte setzen, Platzhalter sofort zeigen, dann die Daten holen
 loescheAltenOrt();
-heuteDatum.textContent = kurzesDatum(new Date());
+beschrifteSeite();
 baueTage();
 baueKarte();
-zeigeGewaehlteStadt();
-ladeAlle();
+zeigeGewaehltenOrt(); // lädt die Gruppe des gewählten Ortes
+ladeGruppe("stadt");  // die Städte immer laden (macht nichts, wenn sie schon laden)
+starteOfflineApp();

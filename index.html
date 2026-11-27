@@ -4,6 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Wetter Schweiz</title>
+  <meta name="description" content="Das Wetter in der Schweiz: Städte und Bergorte auf einer Karte.">
+  <!-- Farbe der Browser-Leiste am Handy (passend zum dunkelblauen Hintergrund) -->
+  <meta name="theme-color" content="#12305a">
+  <!-- Installierbar als App: Manifest und Icons (alle Pfade relativ, wegen GitHub Pages) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Wetter CH">
   <!-- Aussehen (CSS) -->
   <link rel="stylesheet" href="style.css">
   <!-- Logik (JavaScript). "defer": läuft erst, wenn das HTML fertig gelesen ist -->
@@ -73,31 +85,55 @@
 
   <!-- Das Panel: durchsichtig, die Inhalte stehen direkt auf dem Hintergrund -->
   <main class="panel">
-    <!-- Kopf: links Flagge + Datum, rechts die Suche -->
+    <!-- Kopf: links Flagge + Datum + Sprache, rechts Städte/Berge + Suche.
+         Alle Texte mit data-text="..." setzt app.js in der gewählten Sprache. -->
     <header class="kopf">
       <!-- Schweizer Flagge: rotes Quadrat mit weißem Kreuz.
            role="img" + title: der Screenreader sagt "Schweiz" -->
       <svg class="flagge" viewBox="0 0 32 32" role="img" aria-labelledby="flagge-titel">
-        <title id="flagge-titel">Schweiz</title>
+        <title id="flagge-titel" data-text="flagge">Schweiz</title>
         <rect width="32" height="32" rx="4" fill="#D52B1E"/>
         <rect x="6" y="13" width="20" height="6" fill="#ffffff"/>
         <rect x="13" y="6" width="6" height="20" fill="#ffffff"/>
       </svg>
-      <p id="heute-datum" class="kopf-datum"></p>
+      <!-- Datum. Darunter (nur offline) klein: "Offline · Stand 14:05" -->
+      <p class="kopf-datum">
+        <span id="heute-datum"></span>
+        <span id="offline-hinweis" class="offline-hinweis" hidden></span>
+      </p>
 
-      <!-- Suche: nur Orte in der Schweiz -->
-      <form id="such-formular" class="suche" role="search">
-        <!-- Unsichtbares Label: wird vom Screenreader vorgelesen -->
-        <label for="stadt-eingabe" class="nur-vorlesen">Ort in der Schweiz suchen</label>
-        <input id="stadt-eingabe" type="text" placeholder="Ort suchen …" autocomplete="off" enterkeyhint="search">
-        <button type="submit" class="such-knopf" aria-label="Suchen">
-          <svg class="ic" aria-hidden="true"><use href="#i-lupe"/></svg>
-        </button>
-      </form>
+      <!-- Sprache: drei Text-Knöpfe. aria-pressed = gerade gewählt -->
+      <div class="sprachen" role="group" aria-label="Sprache" data-text-label="sprache">
+        <button type="button" class="text-knopf" data-sprache="de" lang="de" aria-label="Deutsch" aria-pressed="true" data-fett="DE">DE</button>
+        <span class="trenner" aria-hidden="true">·</span>
+        <button type="button" class="text-knopf" data-sprache="fr" lang="fr" aria-label="Français" aria-pressed="false" data-fett="FR">FR</button>
+        <span class="trenner" aria-hidden="true">·</span>
+        <button type="button" class="text-knopf" data-sprache="it" lang="it" aria-label="Italiano" aria-pressed="false" data-fett="IT">IT</button>
+      </div>
+
+      <div class="kopf-rechts">
+        <!-- Ansicht: Städte oder Berge -->
+        <div class="ansicht" role="group" aria-label="Ansicht" data-text-label="ansicht">
+          <button type="button" class="text-knopf" data-ansicht="stadt" data-text="staedte" aria-pressed="true" data-fett="Städte">Städte</button>
+          <span class="trenner" aria-hidden="true">/</span>
+          <button type="button" class="text-knopf" data-ansicht="berg" data-text="berge" aria-pressed="false" data-fett="Berge">Berge</button>
+        </div>
+
+        <!-- Suche: nur Orte in der Schweiz -->
+        <form id="such-formular" class="suche" role="search">
+          <!-- Unsichtbares Label: wird vom Screenreader vorgelesen -->
+          <label for="stadt-eingabe" class="nur-vorlesen" data-text="suchLabel">Ort in der Schweiz suchen</label>
+          <input id="stadt-eingabe" type="text" placeholder="Ort suchen …" autocomplete="off" enterkeyhint="search">
+          <button type="submit" class="such-knopf" aria-label="Suchen" data-text-label="suchen">
+            <svg class="ic" aria-hidden="true"><use href="#i-lupe"/></svg>
+          </button>
+        </form>
+      </div>
     </header>
 
     <div class="inhalt">
-      <!-- Die Landkarte: Fläche der Schweiz (SVG) + Städte als Links (Punkt + Text) -->
+      <!-- Die Landkarte: Fläche der Schweiz (SVG) + Orte als Links (Punkt + Text).
+           Je nach Ansicht stehen dort die Städte oder die Bergorte. -->
       <nav class="landkarte" aria-label="Karte der Schweiz: Stadt wählen">
         <!-- Die Bühne hat genau das Seitenverhältnis der Karte (1000 x 641).
              Die Marker liegen darauf mit left/top in Prozent. -->
@@ -120,7 +156,7 @@
         </div>
       </nav>
 
-      <!-- Die gewählte Stadt im Detail -->
+      <!-- Der gewählte Ort im Detail (Stadt oder Berg) -->
       <section class="detail" aria-labelledby="stadt-name">
         <div class="detail-oben">
           <!-- tabindex="-1": app.js kann den Fokus hierher setzen -->
@@ -134,7 +170,7 @@
         </div>
 
         <!-- 5 Tage: Überschrift nur für Screenreader, sichtbar ist die Trennlinie -->
-        <h2 id="vorhersage-titel" class="nur-vorlesen">5 Tage</h2>
+        <h2 id="vorhersage-titel" class="nur-vorlesen" data-text="tage5">5 Tage</h2>
         <ul id="vorhersage" class="tage" aria-labelledby="vorhersage-titel"></ul>
       </section>
     </div>
@@ -144,7 +180,9 @@
        role="status": Screenreader lesen neue Meldungen automatisch vor. -->
   <div class="blasen">
     <p id="meldung" role="status"></p>
-    <button id="nochmal-knopf" type="button" class="nochmal" hidden>Erneut versuchen</button>
+    <button id="nochmal-knopf" type="button" class="nochmal" data-text="nochmal" hidden>Erneut versuchen</button>
+    <!-- Erscheint nur, wenn während der Benutzung eine neue Version der App ankommt -->
+    <button id="update-knopf" type="button" class="nochmal" data-text="update" hidden>Neue Version · Neu laden</button>
   </div>
 </body>
 </html>
