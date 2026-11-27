@@ -73,6 +73,10 @@
       <path d="M7.75 16.3h8.5a3.4 3.4 0 0 0 .51-6.77A5.1 5.1 0 0 0 6.99 8.74 3.83 3.83 0 0 0 7.75 16.3z"/>
       <path d="M13 17.5l-2.25 3h3L11.5 23"/>
     </symbol>
+    <!-- Stern (Favorit). Gefüllt wird er per CSS, wenn er gewählt ist. -->
+    <symbol id="i-stern" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/>
+    </symbol>
     <!-- Lupe (Suchen) -->
     <symbol id="i-lupe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="10.5" cy="10.5" r="6.5"/>
@@ -110,6 +114,25 @@
         <span class="trenner" aria-hidden="true">·</span>
         <button type="button" class="text-knopf" data-sprache="it" lang="it" aria-label="Italiano" aria-pressed="false" data-fett="IT">IT</button>
       </div>
+
+      <!-- Favoriten: Knöpfe "Zürich 1°" (app.js baut sie).
+           Handy: eigene Zeile unter der Suche. Laptop: in der Kopfzeile.
+           Ohne Favoriten ist alles versteckt. -->
+      <nav id="favoriten" class="favoriten" aria-label="Favoriten" data-text-label="favoriten" hidden>
+        <svg class="ic favoriten-stern" aria-hidden="true"><use href="#i-stern"/></svg>
+        <ul id="favoriten-liste" class="favoriten-liste"></ul>
+      </nav>
+      <!-- Sofort (vor dem ersten Zeichnen) zeigen, ob es Favoriten gibt.
+           Sonst erscheint die Zeile erst später und alles darunter springt. -->
+      <script>
+        try {
+          if (JSON.parse(localStorage.getItem("favoriten") || "[]").length) {
+            document.getElementById("favoriten").hidden = false;
+          }
+        } catch (fehler) {
+          // Speicher blockiert: app.js entscheidet später
+        }
+      </script>
 
       <div class="kopf-rechts">
         <!-- Ansicht: Städte oder Berge -->
@@ -160,13 +183,43 @@
       <section class="detail" aria-labelledby="stadt-name">
         <div class="detail-oben">
           <!-- tabindex="-1": app.js kann den Fokus hierher setzen -->
-          <h1 id="stadt-name" class="ueberschrift" tabindex="-1"><span id="stadt-titel" class="ueberschrift-name">–</span><span id="stadt-datum" class="ueberschrift-datum"></span></h1>
+          <!-- Name + Stern-Knopf in einer Zeile -->
+          <div class="titel-zeile">
+            <h1 id="stadt-name" class="ueberschrift" tabindex="-1"><span id="stadt-titel" class="ueberschrift-name">–</span><span id="stadt-datum" class="ueberschrift-datum"></span></h1>
+            <!-- aria-pressed="true" = ist ein Favorit -->
+            <button id="stern-knopf" type="button" class="stern-knopf" aria-pressed="false" aria-label="Favorit" data-text-label="favorit">
+              <svg class="ic" aria-hidden="true"><use href="#i-stern"/></svg>
+            </button>
+          </div>
           <div class="hero">
             <p class="temperatur"><span id="temperatur">–°</span><span id="temperatur-tief" class="temp-tief"></span></p>
             <svg id="wetter-icon" class="ic ic-gross" aria-hidden="true"><use/></svg>
           </div>
           <p id="beschreibung" class="beschreibung">–</p>
           <p id="details-zeile" class="details-zeile">–</p>
+        </div>
+
+        <!-- Temperatur-Kurve des gewählten Tages (Stunde für Stunde).
+             role="img" + aria-label: der Screenreader liest eine kurze Zusammenfassung. -->
+        <div id="kurve" class="kurve" role="img" aria-label="–">
+          <svg class="kurve-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="kurve-verlauf" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+                <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path id="kurve-flaeche" class="kurve-flaeche" fill="url(#kurve-verlauf)"/>
+            <path id="kurve-vorbei" class="kurve-linie kurve-linie-vorbei" vector-effect="non-scaling-stroke"/>
+            <path id="kurve-linie" class="kurve-linie" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <!-- Punkte und Beschriftungen: HTML über dem SVG, damit die Schrift nicht verzerrt -->
+          <span id="kurve-jetzt" class="kurve-jetzt" aria-hidden="true" hidden></span>
+          <span id="kurve-hoch" class="kurve-wert kurve-wert-hoch" aria-hidden="true"></span>
+          <span id="kurve-tief" class="kurve-wert kurve-wert-tief" aria-hidden="true"></span>
+          <span class="kurve-stunde" style="left: 26.09%" aria-hidden="true">06</span>
+          <span class="kurve-stunde" style="left: 52.17%" aria-hidden="true">12</span>
+          <span class="kurve-stunde" style="left: 78.26%" aria-hidden="true">18</span>
         </div>
 
         <!-- 5 Tage: Überschrift nur für Screenreader, sichtbar ist die Trennlinie -->

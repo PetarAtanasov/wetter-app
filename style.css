@@ -455,8 +455,9 @@ body[data-wetter="nebel"] .wetter-effekt::after {
   width: 100%;
   max-width: 600px;
   /* Feste Höhe: Das Panel springt nie, egal was angezeigt wird */
-  height: min(calc(100vh - 2 * var(--a2)), 900px);  /* Ersatz für ältere Browser */
-  height: min(calc(100dvh - 2 * var(--a2)), 900px);
+  /* 960px: Platz für Favoriten-Zeile und Temperatur-Kurve (Tablet hochkant) */
+  height: min(calc(100vh - 2 * var(--a2)), 960px);  /* Ersatz für ältere Browser */
+  height: min(calc(100dvh - 2 * var(--a2)), 960px);
   min-height: 400px;
   display: flex;
   flex-direction: column;
@@ -634,6 +635,85 @@ body[data-wetter="nebel"] .wetter-effekt::after {
 /* Während der Suche: Lupe blass */
 .suche.sucht .such-knopf {
   opacity: 0.5;
+}
+
+/* ===== 7b) Favoriten-Zeile: Stern + Knöpfe "Zürich 1°" =====
+   Viele Favoriten: die Zeile scrollt seitlich, das Panel bleibt gleich hoch. */
+.favoriten {
+  order: 1;                         /* Handy: nach der Suche, eigene Zeile */
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--a2);
+  min-width: 0;
+  min-height: 40px;                 /* schon so hoch, bevor die Knöpfe da sind */
+}
+
+.favoriten-stern {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-left: var(--a1);
+  fill: currentColor;
+  color: var(--text-leise);
+}
+
+.favoriten-liste {
+  display: flex;
+  gap: var(--a2);
+  min-width: 0;
+  padding: 2px;                     /* Platz für den Fokus-Rahmen */
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.favoriten-liste::-webkit-scrollbar {
+  display: none;
+}
+
+/* Passt nicht alles hinein (app.js setzt "zu-lang"): rechter Rand weich ausblenden */
+.favoriten-liste.zu-lang {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+}
+
+.favorit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 var(--a3);
+  font-size: 0.875rem;
+  color: var(--text);
+  white-space: nowrap;
+  text-decoration: none;
+  background: var(--zeile-hover);
+  border: 1px solid var(--linie);
+  border-radius: 999px;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.favorit:hover {
+  background: var(--zeile-aktiv);
+}
+
+/* Gerade gewählt: hellerer Rand (nicht fett, sonst springt die Breite) */
+.favorit[aria-current="true"] {
+  background: var(--zeile-aktiv);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+/* Feste Mindestbreite: "–°" -> "1°" -> "-6°" verschiebt die Knöpfe daneben nicht */
+.favorit-temp {
+  min-width: 3ch;
+  text-align: right;
+  color: var(--text-leise);
+}
+
+.favorit:hover .favorit-temp,
+.favorit[aria-current="true"] .favorit-temp {
+  color: var(--text);
 }
 
 /* ===== 8) Inhalt: Karte und Detail =====
@@ -889,6 +969,9 @@ body[data-wetter="nebel"] .wetter-effekt::after {
 
 /* ===== 10) Detailansicht ===== */
 .detail {
+  /* relative: unsichtbare Vorlese-Texte (position: absolute) bleiben IM Detail.
+     Sonst könnten sie unter dem Panel liegen und die ganze Seite scrollbar machen. */
+  position: relative;
   flex: 1;
   min-height: 0;
   min-width: 0;
@@ -907,11 +990,56 @@ body[data-wetter="nebel"] .wetter-effekt::after {
   padding: 0 var(--a3);             /* gleiche Einrückung wie die Tageszeilen */
 }
 
+/* Name + Stern in einer Zeile */
+.titel-zeile {
+  display: flex;
+  align-items: center;
+  gap: var(--a2);
+  min-width: 0;
+  margin-bottom: var(--a1);
+}
+
+/* Stern-Knopf: 44px groß zum Treffen, nimmt aber nur die Zeilenhöhe ein */
+.stern-knopf {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  margin: -9px -10px -9px auto;     /* rechts bündig mit dem Wetter-Icon */
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--text-leise);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.stern-knopf .ic {
+  width: 24px;
+  height: 24px;
+  fill: none;
+}
+
+.stern-knopf:hover {
+  color: var(--text);
+  background: var(--zeile-hover);
+}
+
+/* Favorit: weiß gefüllter Stern */
+.stern-knopf[aria-pressed="true"] {
+  color: var(--text);
+}
+
+.stern-knopf[aria-pressed="true"] .ic {
+  fill: currentColor;
+}
+
 /* Stadtname (h1): Name wird gekürzt, Datum nie */
 .ueberschrift {
   display: flex;
   min-width: 0;
-  margin-bottom: var(--a1);
   font-size: var(--schrift-titel);
   font-weight: 600;
   line-height: 1.3;
@@ -987,6 +1115,71 @@ body[data-wetter="nebel"] .wetter-effekt::after {
 .leise,
 .trenner {
   color: var(--text-leise);
+}
+
+/* ===== 10b) Temperatur-Kurve (24 Stunden) =====
+   Feste Höhe: nichts springt beim Tageswechsel. Das SVG wird gestreckt,
+   die Schrift liegt als HTML darüber (Positionen setzt app.js in Prozent). */
+.kurve {
+  position: relative;
+  height: 64px;
+  margin: var(--a3) var(--a3) 0;
+}
+
+.kurve-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.kurve-linie {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Heute: der Teil, der schon vorbei ist */
+.kurve-linie-vorbei {
+  stroke: rgba(255, 255, 255, 0.45);
+}
+
+/* Punkt "jetzt" */
+.kurve-jetzt {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+}
+
+/* "3°" und "0°" an den Punkten, "06 12 18" unten */
+.kurve-wert,
+.kurve-stunde {
+  position: absolute;
+  font-size: 0.6875rem;             /* 11px */
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.kurve-wert-hoch {
+  font-size: 0.75rem;               /* 12px */
+  font-weight: 600;
+}
+
+.kurve-wert-tief,
+.kurve-stunde {
+  color: var(--text-leise);
+}
+
+.kurve-stunde {
+  bottom: 0;
 }
 
 /* ===== 11) Die 5 Tageszeilen ===== */
@@ -1079,7 +1272,43 @@ body[data-wetter="nebel"] .wetter-effekt::after {
 /* Handy/Tablet mit genug Höhe: Karte nur so groß, dass das Detail darunter passt */
 @media (max-width: 899.98px) and (min-height: 800px) {
   .landkarte {
-    max-width: min(480px, calc((100dvh - 600px) * 1.5));
+    /* 624px: Platz für Kopf, Detail und Temperatur-Kurve darunter */
+    max-width: min(480px, calc((100dvh - 624px) * 1.5));
+  }
+
+  /* Mit Favoriten-Zeile (ca. 44px mehr): Karte etwas kleiner (nur so viel, dass sich
+     die Namen nicht überdecken), den Rest holen Kurve und Tageszeilen (siehe unten) */
+  /* Gemessen bei 375 x 812: unter 270px Kartenbreite überdecken sich Zürich und Luzern */
+  .panel:has(.favoriten:not([hidden])) .landkarte {
+    max-width: min(480px, calc((100dvh - 632px) * 1.5));
+  }
+
+  .panel:has(.favoriten:not([hidden])) .favorit {
+    height: 32px;
+  }
+
+  .panel:has(.favoriten:not([hidden])) .favoriten {
+    min-height: 36px;
+  }
+
+  .panel:has(.favoriten:not([hidden])) .kurve {
+    height: 42px;
+  }
+
+  .panel:has(.favoriten:not([hidden])) .tag {
+    height: 36px;
+  }
+}
+
+/* Handy/Tablet: Kurve und Tageszeilen etwas kompakter */
+@media (max-width: 899.98px) {
+  .kurve {
+    height: 52px;
+    margin-top: var(--a2);
+  }
+
+  .tag {
+    height: 40px;
   }
 }
 
@@ -1103,6 +1332,13 @@ body[data-wetter="nebel"] .wetter-effekt::after {
     font-size: 0.8125rem;           /* 13px */
     line-height: 1.4;
     height: 2.8em;
+  }
+
+  /* Wenig Höhe: Kurve flacher. Reicht es trotzdem nicht, scrollt das Detail im Panel. */
+  .kurve,
+  .panel:has(.favoriten:not([hidden])) .kurve {
+    height: 40px;
+    margin-top: var(--a1);
   }
 }
 
@@ -1178,8 +1414,37 @@ body[data-wetter="nebel"] .wetter-effekt::after {
     flex-wrap: nowrap;
   }
 
+  /* Laptop: Favoriten in der Kopfzeile, rechts neben der Sprache.
+     Viele Favoriten: die Liste scrollt seitlich. */
+  .favoriten {
+    order: 0;
+    flex: 0 1 auto;
+    margin-left: auto;
+  }
+
+  .sprachen {
+    margin-right: 0;
+  }
+
+  /* Mit Favoriten: die Suche rückt direkt an die Favoriten heran */
+  /* "~" statt "+": dazwischen steht noch das kleine <script> aus index.html */
+  .favoriten:not([hidden]) ~ .kopf-rechts {
+    margin-left: 0;
+  }
+
+  /* Laptop: Kurve und Tageszeilen etwas kompakter, damit alles ohne Scrollen passt */
+  .kurve {
+    height: 56px;
+    margin-top: var(--a2);
+  }
+
+  .tag {
+    height: 40px;
+  }
+
   /* Laptop: Städte/Berge + Suche rechts in derselben Zeile */
   .kopf-rechts {
+    margin-left: auto;
     flex: 0 1 auto;
     gap: var(--a4);
   }
@@ -1214,7 +1479,7 @@ body[data-wetter="nebel"] .wetter-effekt::after {
     border-left: 1px solid var(--linie);
   }
 
-  .ueberschrift {
+  .titel-zeile {
     margin-bottom: var(--a3);
   }
 

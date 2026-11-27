@@ -112,6 +112,12 @@ const TEXTE = {
     leer: "Bitte gib einen Ort ein.",
     keinInternet: "Keine Verbindung zum Wetter-Server. Bitte prüfe dein Internet.",
     server: "Der Server antwortet nicht. Bitte später nochmal versuchen.",
+    favoriten: "Favoriten",
+    favorit: "Favorit",              // Stern-Knopf (gedrückt = ist Favorit)
+    favNeu: (name) => `${name} ist jetzt ein Favorit.`,
+    favWeg: (name) => `${name} ist kein Favorit mehr.`,
+    // Temperatur-Kurve zum Vorlesen
+    kurve: (tief, tiefUm, hoch, hochUm) => `Temperaturverlauf: am kältesten ${tief} Grad um ${tiefUm}, am wärmsten ${hoch} Grad um ${hochUm}`,
     wetter: {
       klarTag: "Klarer Himmel", klarNacht: "Klar", leicht: "Leicht bewölkt", bewoelkt: "Bewölkt",
       nebel: "Nebel", niesel: "Nieselregen", regen: "Regen", schnee: "Schnee",
@@ -158,6 +164,11 @@ const TEXTE = {
     leer: "Veuillez saisir un lieu.",
     keinInternet: "Pas de connexion au serveur météo. Vérifiez votre connexion Internet.",
     server: "Le serveur ne répond pas. Veuillez réessayer plus tard.",
+    favoriten: "Favoris",
+    favorit: "Favori",
+    favNeu: (name) => `${name} a été ajouté aux favoris.`,
+    favWeg: (name) => `${name} a été retiré des favoris.`,
+    kurve: (tief, tiefUm, hoch, hochUm) => `Évolution de la température : minimum ${tief} degrés à ${tiefUm}, maximum ${hoch} degrés à ${hochUm}`,
     wetter: {
       klarTag: "Ciel dégagé", klarNacht: "Dégagé", leicht: "Peu nuageux", bewoelkt: "Nuageux",
       nebel: "Brouillard", niesel: "Bruine", regen: "Pluie", schnee: "Neige",
@@ -204,6 +215,11 @@ const TEXTE = {
     leer: "Inserisci una località.",
     keinInternet: "Nessuna connessione al server meteo. Controlla la connessione Internet.",
     server: "Il server non risponde. Riprova più tardi.",
+    favoriten: "Preferiti",
+    favorit: "Preferito",
+    favNeu: (name) => `${name} è stato aggiunto ai preferiti.`,
+    favWeg: (name) => `${name} è stato rimosso dai preferiti.`,
+    kurve: (tief, tiefUm, hoch, hochUm) => `Andamento della temperatura: minima ${tief} gradi alle ${tiefUm}, massima ${hoch} gradi alle ${hochUm}`,
     wetter: {
       klarTag: "Cielo sereno", klarNacht: "Sereno", leicht: "Poco nuvoloso", bewoelkt: "Nuvoloso",
       nebel: "Nebbia", niesel: "Pioviggine", regen: "Pioggia", schnee: "Neve",
@@ -234,6 +250,17 @@ const detailsZeile = document.getElementById("details-zeile");
 const tageListe = document.getElementById("vorhersage");
 const sprachKnoepfe = document.querySelectorAll("[data-sprache]");
 const ansichtKnoepfe = document.querySelectorAll("[data-ansicht]");
+const favoritenNav = document.getElementById("favoriten");
+const favoritenListe = document.getElementById("favoriten-liste");
+const sternKnopf = document.getElementById("stern-knopf");
+const kurve = document.getElementById("kurve");
+const kurveFlaeche = document.getElementById("kurve-flaeche");
+const kurveLinie = document.getElementById("kurve-linie");
+const kurveVorbei = document.getElementById("kurve-vorbei");
+const kurveJetzt = document.getElementById("kurve-jetzt");
+const kurveHoch = document.getElementById("kurve-hoch");
+const kurveTief = document.getElementById("kurve-tief");
+const kurveStunden = document.querySelectorAll(".kurve-stunde");
 
 // 4) Zustand: was gerade ausgewählt ist
 let sprache = startSprache();    // "de", "fr" oder "it"
@@ -251,6 +278,11 @@ let anfrageNummer = 0;
 const laedtGerade = { stadt: false, berg: false };
 // Ist das Laden einer Gruppe fehlgeschlagen? Dann gibt es "Erneut versuchen".
 const fehlerBei = { stadt: false, berg: false };
+// Favoriten: die ids in der gewählten Reihenfolge (z.B. ["zuerich", "fav-2657896"])
+let favoriten = [];
+// Eigene Orte: gesuchte Orte, die ein Favorit sind (stehen nicht auf der Karte).
+// Ihre id beginnt mit "fav-", z.B. #fav-2657896. So klappt auch das Neuladen.
+const eigeneOrte = [];
 
 // 5) Sprache: Startsprache, Texte, Namen und Datum
 // Startsprache: zuerst die gespeicherte Wahl, sonst die Sprache des Browsers
@@ -376,7 +408,14 @@ function sindVonHeute(wetter) {
 // Einen Ort über seine id finden: Stadt, Berg oder der gesuchte Ort
 function findeOrt(id) {
   if (id === SUCH_ID) return gesuchterOrt;
-  return STAEDTE.find((ort) => ort.id === id) || BERGE.find((ort) => ort.id === id);
+  return STAEDTE.find((ort) => ort.id === id)
+    || BERGE.find((ort) => ort.id === id)
+    || eigeneOrte.find((ort) => ort.id === id);
+}
+
+// Ist das ein eigener Ort (Favorit, nicht auf der Karte)?
+function istEigenerOrt(id) {
+  return typeof id === "string" && id.startsWith("fav-");
 }
 
 // Ein Icon in ein <use>-Element setzen (oder leeren)
@@ -469,7 +508,8 @@ async function holeWetter(liste, art) {
     url += `&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day`
       + `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset`;
   }
-  url += `&timezone=auto&forecast_days=5`;
+  // Stündliche Temperatur: für die Temperatur-Kurve
+  url += `&hourly=temperature_2m&timezone=auto&forecast_days=5`;
 
   const antwort = await holeAntwort(url);
   // Kommt die Antwort aus dem Offline-Speicher? Das schreibt sw.js dazu.
@@ -504,6 +544,280 @@ function loescheAltenOrt() {
   } catch (fehler) {
     // Speicher blockiert: nicht schlimm
   }
+}
+
+// 9b) Favoriten: im Browser speichern (localStorage "favoriten") und wieder laden.
+// Gespeichert wird eine Liste. Orte von der Karte nur mit id: { id: "zuerich" }.
+// Eigene Orte mit allem, was man zum Laden braucht: id, Art, Koordinaten, Namen.
+function ladeFavoriten() {
+  let roh = [];
+  try {
+    roh = JSON.parse(localStorage.getItem("favoriten") || "[]");
+  } catch (fehler) {
+    return; // Speicher blockiert oder kaputt: dann eben keine Favoriten
+  }
+  if (!Array.isArray(roh)) return;
+  roh.forEach((eintrag) => {
+    if (!eintrag || typeof eintrag.id !== "string" || favoriten.includes(eintrag.id)) return;
+    if (istEigenerOrt(eintrag.id)) {
+      // Nur vollständige Einträge übernehmen
+      const gueltig = typeof eintrag.lat === "number" && typeof eintrag.lon === "number"
+        && (eintrag.art === "stadt" || eintrag.art === "berg");
+      if (!gueltig) return;
+      const namen = eintrag.namen && typeof eintrag.namen === "object" ? eintrag.namen : {};
+      const name = namen[sprache] || Object.values(namen).find((n) => typeof n === "string") || "?";
+      eigeneOrte.push({
+        id: eintrag.id, art: eintrag.art, lat: eintrag.lat, lon: eintrag.lon,
+        hoehe: typeof eintrag.hoehe === "number" ? eintrag.hoehe : null,
+        geoId: eintrag.geoId != null ? eintrag.geoId : null,
+        namen, name, wetter: null, seite: {},
+      });
+      favoriten.push(eintrag.id);
+    } else if (findeOrt(eintrag.id)) {
+      favoriten.push(eintrag.id); // Stadt oder Berg von der Karte
+    }
+  });
+}
+
+function speichereFavoriten() {
+  const liste = favoriten.map((id) => {
+    const ort = eigeneOrte.find((o) => o.id === id);
+    if (!ort) return { id };
+    return { id, art: ort.art, lat: ort.lat, lon: ort.lon, hoehe: ort.hoehe, geoId: ort.geoId, namen: ort.namen };
+  });
+  try {
+    localStorage.setItem("favoriten", JSON.stringify(liste));
+  } catch (fehler) {
+    // Speicher blockiert: die Favoriten gelten dann nur bis zum Neuladen
+  }
+}
+
+// Die Favoriten-Zeile neu bauen (nur wenn sich die Liste ändert)
+function baueFavoriten() {
+  favoritenListe.textContent = "";
+  favoriten.forEach((id) => {
+    const eintrag = document.createElement("li");
+    const link = document.createElement("a");
+    link.className = "favorit";
+    link.href = "#" + id;
+    link.dataset.id = id;
+    link.append(neuesSpan("favorit-name", ""), neuesSpan("favorit-temp", "–°"));
+    eintrag.append(link);
+    favoritenListe.append(eintrag);
+  });
+  favoritenNav.hidden = favoriten.length === 0;
+  fuelleFavoriten();
+}
+
+// Passen nicht alle Favoriten in die Zeile? Dann den rechten Rand ausblenden
+// (zeigt: hier kann man seitlich weiter scrollen). Ganz am Ende: nicht mehr.
+function pruefeFavoritenBreite() {
+  const rest = favoritenListe.scrollWidth - favoritenListe.clientWidth - favoritenListe.scrollLeft;
+  favoritenListe.classList.toggle("zu-lang", rest > 1);
+}
+
+// Namen, Temperaturen und "gewählt" in die Favoriten-Knöpfe schreiben
+function fuelleFavoriten() {
+  favoritenListe.querySelectorAll(".favorit").forEach((link) => {
+    const ort = findeOrt(link.dataset.id);
+    if (!ort) return;
+    const name = ortName(ort);
+    const temp = ort.wetter ? ort.wetter.current.temperature_2m : null;
+    link.querySelector(".favorit-name").textContent = name;
+    link.querySelector(".favorit-temp").textContent = grad(temp);
+    const gradText = temp == null ? text().keineDaten : `${zahl(temp)} ${text().grad}`;
+    link.setAttribute("aria-label", `${name}, ${gradText}`);
+    if (ort.id === gewaehlteId) {
+      link.setAttribute("aria-current", "true");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  });
+  pruefeFavoritenBreite(); // Namen/Temperaturen können die Breite ändern
+}
+
+// Stern-Knopf passend zum gewählten Ort (gefüllt = Favorit)
+function zeigeStern() {
+  sternKnopf.setAttribute("aria-pressed", favoriten.includes(gewaehlteId) ? "true" : "false");
+}
+
+// Klick auf den Stern: Favorit an / aus
+function wechsleFavorit() {
+  const ort = findeOrt(gewaehlteId);
+  if (!ort) return;
+  const name = ortName(ort);
+
+  if (ort.id === SUCH_ID) {
+    // Ein gesuchter Ort wird zum eigenen Ort mit fester id (#fav-...)
+    const id = ort.geoId != null ? `fav-${ort.geoId}` : `fav-${ort.lat.toFixed(3)}_${ort.lon.toFixed(3)}`;
+    let eigen = eigeneOrte.find((o) => o.id === id);
+    if (!eigen) {
+      eigen = { ...ort, id, namen: { ...ort.namen }, laedt: false };
+      eigeneOrte.push(eigen);
+    } else if (ort.wetter) {
+      eigen.wetter = ort.wetter;
+    }
+    if (!favoriten.includes(id)) favoriten.push(id);
+    // Adresse ersetzen (ohne neuen Eintrag für die Zurück-Taste)
+    gewaehlteId = id;
+    history.replaceState(null, "", "#" + id);
+    if (eigen.art === "berg") letzterBerg = id;
+    else letzteStadt = id;
+    ladeEigenenOrt(eigen); // macht nichts, wenn das Wetter schon da ist
+    zeigeMeldung(text().favNeu(name));
+  } else if (favoriten.includes(ort.id)) {
+    favoriten = favoriten.filter((id) => id !== ort.id);
+    if (istEigenerOrt(ort.id)) {
+      // Ein eigener Ort ist jetzt wieder ein "gesuchter" Ort (#ort)
+      eigeneOrte.splice(eigeneOrte.indexOf(ort), 1);
+      gesuchterOrt = { ...ort, id: SUCH_ID };
+      gewaehlteId = SUCH_ID;
+      history.replaceState(null, "", "#" + SUCH_ID);
+      if (letzteStadt === ort.id) letzteStadt = STAEDTE[0].id;
+      if (letzterBerg === ort.id) letzterBerg = BERGE[0].id;
+    }
+    zeigeMeldung(text().favWeg(name));
+  } else {
+    favoriten.push(ort.id);
+    zeigeMeldung(text().favNeu(name));
+  }
+  speichereFavoriten();
+  baueFavoriten();
+  zeigeStern();
+}
+
+// Das Wetter eines eigenen Ortes laden (jeder einzeln, wie bei der Suche)
+async function ladeEigenenOrt(ort) {
+  if (ort.wetter || ort.laedt) return;
+  ort.laedt = true;
+  try {
+    const [wetter] = await holeWetter([ort], ort.art);
+    ort.wetter = wetter;
+  } catch (fehler) {
+    if (gewaehlteId === ort.id) zeigeFehler(fehler);
+  }
+  ort.laedt = false;
+  fuelleFavoriten();
+  if (gewaehlteId === ort.id) {
+    zeigeDetail();
+    setzeHintergrund();
+  }
+}
+
+// 9c) Die Temperatur-Kurve: 24 Stunden des gewählten Tages.
+// Das SVG hat die Größe 100 x 100 und wird auf die Fläche gestreckt.
+// x: Stunde 0 bis 23 -> 0 bis 100. y: wärmster Wert oben (22), kältester unten (72).
+// Oben bleibt Platz für "3°", unten für die Uhrzeiten.
+const KURVE_OBEN = 22;
+const KURVE_UNTEN = 72;
+
+function leereKurve() {
+  kurveFlaeche.setAttribute("d", "");
+  kurveLinie.setAttribute("d", "");
+  kurveVorbei.setAttribute("d", "");
+  kurveJetzt.hidden = true;
+  kurveHoch.textContent = "";
+  kurveTief.textContent = "";
+  kurveStunden.forEach((stunde) => { stunde.hidden = false; });
+  kurve.setAttribute("aria-label", text().keineDaten);
+}
+
+function zeigeKurve(ort, tagIndex) {
+  const stunden = ort && ort.wetter && ort.wetter.hourly;
+  const tag = ort && ort.wetter && ort.wetter.daily.time[tagIndex];
+  if (!stunden || !tag) {
+    leereKurve();
+    return;
+  }
+  // Alle Stunden dieses Tages sammeln: { h: 14, t: 3.2 }
+  const punkte = [];
+  stunden.time.forEach((zeit, i) => {
+    const wert = stunden.temperature_2m[i];
+    if (zeit.startsWith(tag) && wert != null) {
+      punkte.push({ h: Number(zeit.slice(11, 13)), t: wert });
+    }
+  });
+  if (punkte.length < 2) {
+    leereKurve();
+    return;
+  }
+
+  // Kältester und wärmster Punkt (der erste, falls es mehrere gibt)
+  let tief = punkte[0];
+  let hoch = punkte[0];
+  punkte.forEach((p) => {
+    if (p.t < tief.t) tief = p;
+    if (p.t > hoch.t) hoch = p;
+  });
+  const spanne = hoch.t - tief.t;
+  const x = (h) => (h / 23) * 100;
+  // Ganz flach (überall gleich warm): Linie in der Mitte
+  const y = (t) => (spanne === 0
+    ? (KURVE_OBEN + KURVE_UNTEN) / 2
+    : KURVE_OBEN + (1 - (t - tief.t) / spanne) * (KURVE_UNTEN - KURVE_OBEN));
+  const xy = punkte.map((p) => ({ x: x(p.h), y: y(p.t) }));
+  const r = (zahlWert) => zahlWert.toFixed(2);
+
+  // Weiche Linie: von Punkt zu Punkt eine Bézier-Kurve (Catmull-Rom).
+  // Jedes Stück einzeln, damit wir es "vorbei" oder "kommt noch" zuordnen können.
+  const stuecke = [];
+  for (let i = 0; i < xy.length - 1; i++) {
+    const p0 = xy[i - 1] || xy[i];
+    const p1 = xy[i];
+    const p2 = xy[i + 1];
+    const p3 = xy[i + 2] || p2;
+    const c1x = p1.x + (p2.x - p0.x) / 6;
+    const c1y = p1.y + (p2.y - p0.y) / 6;
+    const c2x = p2.x - (p3.x - p1.x) / 6;
+    const c2y = p2.y - (p3.y - p1.y) / 6;
+    stuecke.push(`C${r(c1x)},${r(c1y)} ${r(c2x)},${r(c2y)} ${r(p2.x)},${r(p2.y)}`);
+  }
+  const start = (i) => `M${r(xy[i].x)},${r(xy[i].y)}`;
+  const letzter = xy[xy.length - 1];
+  kurveFlaeche.setAttribute("d", `${start(0)} ${stuecke.join(" ")} L${r(letzter.x)},100 L${r(xy[0].x)},100 Z`);
+
+  // Heute: was schon vorbei ist, blasser zeichnen, und ein Punkt für "jetzt"
+  const istHeute = tagIndex === 0 && sindVonHeute(ort.wetter);
+  let teilung = 0; // ab diesem Stück ist die Linie "kommt noch"
+  if (istHeute) {
+    const jetztZeit = ort.wetter.current.time; // "2026-11-27T14:15"
+    const jetztH = Number(jetztZeit.slice(11, 13)) + Number(jetztZeit.slice(14, 16)) / 60;
+    while (teilung < punkte.length - 1 && punkte[teilung + 1].h <= jetztH) teilung++;
+    // Punkt "jetzt": zwischen zwei Stunden geradlinig einschätzen
+    const a = punkte[teilung];
+    const b = punkte[Math.min(teilung + 1, punkte.length - 1)];
+    const anteil = b.h === a.h ? 0 : Math.min(Math.max((jetztH - a.h) / (b.h - a.h), 0), 1);
+    kurveJetzt.style.left = `${x(a.h + (b.h - a.h) * anteil)}%`;
+    kurveJetzt.style.top = `${y(a.t + (b.t - a.t) * anteil)}%`;
+    kurveJetzt.hidden = false;
+  } else {
+    kurveJetzt.hidden = true;
+  }
+  kurveVorbei.setAttribute("d", teilung > 0 ? `${start(0)} ${stuecke.slice(0, teilung).join(" ")}` : "");
+  kurveLinie.setAttribute("d", `${start(teilung)} ${stuecke.slice(teilung).join(" ")}`);
+
+  // Beschriftung: wärmster Wert über seinem Punkt, kältester darunter.
+  // Am Rand nicht über die Fläche hinaus (6 % bis 94 %).
+  const randFest = (prozent) => Math.min(Math.max(prozent, 6), 94);
+  kurveHoch.textContent = grad(hoch.t);
+  kurveHoch.style.left = `${randFest(x(hoch.h))}%`;
+  kurveHoch.style.bottom = `calc(${100 - y(hoch.t)}% + 3px)`;
+  if (spanne === 0) {
+    kurveTief.textContent = ""; // nur ein Wert: einmal reicht
+  } else {
+    kurveTief.textContent = grad(tief.t);
+    kurveTief.style.left = `${randFest(x(tief.h))}%`;
+    kurveTief.style.top = `calc(${y(tief.t)}% + 3px)`;
+  }
+  // Uhrzeit-Beschriftung (06 / 12 / 18) ausblenden, wenn der kälteste Wert darüber steht
+  kurveStunden.forEach((stunde) => {
+    const links = parseFloat(stunde.style.left);
+    stunde.hidden = spanne !== 0 && Math.abs(links - randFest(x(tief.h))) < 10;
+  });
+
+  // Vorlesen: "am kältesten 0 Grad um 06:00, am wärmsten 3 Grad um 14:00"
+  const um = (h) => text().uhr(`${String(h).padStart(2, "0")}:00`);
+  kurve.setAttribute("aria-label", text().kurve(zahl(tief.t), um(tief.h), zahl(hoch.t), um(hoch.h)));
 }
 
 // 10) Die Karte mit den Markern
@@ -574,6 +888,7 @@ function fuelleKarte() {
     }
   });
   markiereKarte();
+  fuelleFavoriten();
 }
 
 // Den gewählten Ort markieren (aria-current="true").
@@ -770,6 +1085,8 @@ function zeigeDetail() {
   ueberschriftName.title = name; // voller Name beim Drüberfahren, falls gekürzt
   document.title = `${name} – ${t.titel}`;
   zeigeOfflineHinweis(ort.wetter);
+  zeigeStern();
+  zeigeKurve(ort, gewaehlterTag); // ohne Daten: leere Kurve in gleicher Höhe
 
   // Noch keine Daten (lädt noch oder Fehler): Platzhalter in gleicher Höhe
   if (!ort.wetter) {
@@ -875,6 +1192,7 @@ function setzeHintergrund() {
 // Karte, Detail und Hintergrund auf den aktuellen Stand bringen
 function aktualisiereAlles() {
   markiereKarte();
+  fuelleFavoriten();
   zeigeDetail();
   setzeHintergrund();
 }
@@ -905,6 +1223,7 @@ function zeigeGewaehltenOrt() {
   aktualisiereAlles();
   // Daten der Gruppe laden, falls noch nicht da (Berge erst beim ersten Mal)
   ladeGruppe(ansicht);
+  if (istEigenerOrt(ort.id)) ladeEigenenOrt(ort);
   // Der Fokus bleibt, wo er ist (z.B. auf dem angeklickten Marker)
 }
 
@@ -988,6 +1307,7 @@ function setzeSprache(neu) {
     // Speicher blockiert: die Wahl gilt dann nur bis zum Neuladen
   }
   if (gesuchterOrt) holeSuchNamen(gesuchterOrt);
+  eigeneOrte.forEach(holeSuchNamen);
   beschrifteSeite();
   zeigeAnsicht();
   fuelleKarte();
@@ -998,6 +1318,7 @@ function setzeSprache(neu) {
 
 // Den Namen des gesuchten Ortes in der neuen Sprache holen (z.B. Genf -> Genève).
 // Einmal geholte Namen merken wir uns. Offline bleibt einfach der alte Name stehen.
+// Gilt für den gesuchten Ort und für eigene Orte (Favoriten).
 async function holeSuchNamen(ort) {
   const sp = sprache;
   if (ort.namen[sp]) {
@@ -1013,10 +1334,12 @@ async function holeSuchNamen(ort) {
   } catch (fehler) {
     return; // kein Netz: alter Name bleibt
   }
-  // Inzwischen eine andere Sprache oder ein anderer Ort? Dann nichts ändern.
-  if (sprache !== sp || gesuchterOrt !== ort) return;
+  // Inzwischen eine andere Sprache? Dann nichts ändern.
+  if (sprache !== sp) return;
   ort.name = ort.namen[sp];
-  if (gewaehlteId === SUCH_ID) zeigeDetail();
+  if (eigeneOrte.includes(ort)) speichereFavoriten(); // den neuen Namen merken
+  fuelleFavoriten();
+  if (gewaehlteId === ort.id && findeOrt(ort.id) === ort) zeigeDetail();
 }
 
 // 17) Suche: nur Orte in der Schweiz.
@@ -1048,7 +1371,9 @@ async function suche(eingegeben) {
   try {
     treffer = await sucheOrtInDerSchweiz(eingegeben);
     const liste = art === "berg" ? BERGE : STAEDTE;
-    bekannt = liste.find((ort) => istGleicherOrt(ort, treffer));
+    // Auf der Karte? Oder schon ein eigener Ort (Favorit)?
+    bekannt = liste.find((ort) => istGleicherOrt(ort, treffer))
+      || eigeneOrte.find((ort) => ort.art === art && (ort.geoId === treffer.id || istGleicherOrt(ort, treffer)));
     if (!bekannt && nummer === anfrageNummer) {
       // Anderer Ort: sein Wetter einzeln laden (gleiche Werte wie die Karte)
       [wetter] = await holeWetter([{ lat: treffer.latitude, lon: treffer.longitude, hoehe: treffer.elevation }], art);
@@ -1156,12 +1481,12 @@ async function ladeStillNeu() {
     }
     laedtGerade[art] = false;
   }
-  // Auch der gesuchte Ort
-  const ort = gesuchterOrt;
-  if (ort && ort.wetter && ort.wetter.ausCache) {
+  // Auch der gesuchte Ort und die eigenen Orte (Favoriten)
+  for (const ort of [gesuchterOrt, ...eigeneOrte]) {
+    if (!ort || !ort.wetter || !ort.wetter.ausCache) continue;
     try {
       const [wetter] = await holeWetter([ort], ort.art);
-      if (!wetter.ausCache && gesuchterOrt === ort) ort.wetter = wetter;
+      if (!wetter.ausCache) ort.wetter = wetter;
     } catch (fehler) {
       // still
     }
@@ -1200,6 +1525,7 @@ function starteOfflineApp() {
 // 20) Ereignisse und Start
 nochmalKnopf.addEventListener("click", () => ladeGruppe(ansicht)); // lädt die fehlende Gruppe
 updateKnopf.addEventListener("click", () => location.reload());
+sternKnopf.addEventListener("click", wechsleFavorit);
 window.addEventListener("online", ladeStillNeu);
 window.addEventListener("hashchange", zeigeGewaehltenOrt);
 sprachKnoepfe.forEach((knopf) => {
@@ -1210,12 +1536,20 @@ ansichtKnoepfe.forEach((knopf) => {
 });
 // Karte wird breiter/schmaler: Beschriftungen neu ausrichten
 new ResizeObserver(setzeSeiten).observe(buehne);
+// Favoriten-Zeile: breiter/schmaler oder seitlich gescrollt
+new ResizeObserver(pruefeFavoritenBreite).observe(favoritenListe);
+favoritenListe.addEventListener("scroll", pruefeFavoritenBreite, { passive: true });
 
 // Los geht's: Texte setzen, Platzhalter sofort zeigen, dann die Daten holen
 loescheAltenOrt();
+ladeFavoriten();      // vor dem ersten Anzeigen: #fav-... soll gleich klappen
 beschrifteSeite();
 baueTage();
 baueKarte();
+baueFavoriten();
 zeigeGewaehltenOrt(); // lädt die Gruppe des gewählten Ortes
 ladeGruppe("stadt");  // die Städte immer laden (macht nichts, wenn sie schon laden)
+// Favoriten brauchen ihre Temperatur: Berge (falls einer dabei ist) und eigene Orte
+if (favoriten.some((id) => BERGE.some((ort) => ort.id === id))) ladeGruppe("berg");
+eigeneOrte.forEach(ladeEigenenOrt);
 starteOfflineApp();

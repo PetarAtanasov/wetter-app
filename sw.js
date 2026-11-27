@@ -15,7 +15,9 @@
 // Beim Hochzählen wird der alte Speicher dieser App automatisch gelöscht.
 const VERSION = "wetter-v2";
 const HUELLE = `${VERSION}-huelle`;  // App-Hülle: HTML, CSS, JS, Icons
-const DATEN = "wetter-daten-v1";     // Wetterdaten von Open-Meteo
+// v2: die Anfragen haben jetzt auch "hourly" (Temperatur-Kurve). Die alten
+// Antworten passen nicht mehr und werden so beim Aktivieren gelöscht.
+const DATEN = "wetter-daten-v2";     // Wetterdaten von Open-Meteo
 const MAX_EINZEL = 10;               // so viele gesuchte Einzel-Orte höchstens merken
 const WARTEN_HUELLE = 3000;          // ms: so lange auf HTML/CSS/JS warten, dann Speicher
 const WARTEN_DATEN = 5000;           // ms: so lange auf Open-Meteo warten, dann Speicher
