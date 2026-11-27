@@ -146,10 +146,15 @@
         <form id="such-formular" class="suche" role="search">
           <!-- Unsichtbares Label: wird vom Screenreader vorgelesen -->
           <label for="stadt-eingabe" class="nur-vorlesen" data-text="suchLabel">Ort in der Schweiz suchen</label>
-          <input id="stadt-eingabe" type="text" placeholder="Ort suchen …" autocomplete="off" enterkeyhint="search">
+          <!-- role="combobox": Eingabe mit Vorschlagsliste darunter (für Screenreader) -->
+          <input id="stadt-eingabe" type="text" placeholder="Ort suchen …" autocomplete="off" enterkeyhint="search"
+                 role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="vorschlaege">
           <button type="submit" class="such-knopf" aria-label="Suchen" data-text-label="suchen">
             <svg class="ic" aria-hidden="true"><use href="#i-lupe"/></svg>
           </button>
+          <!-- Vorschläge beim Tippen: Ort · PLZ · Kanton (app.js füllt die Liste).
+               Schwebt über der Karte, nimmt keinen Platz ein. -->
+          <ul id="vorschlaege" class="vorschlaege" role="listbox" aria-label="Vorschläge" data-text-label="vorschlaege" hidden></ul>
         </form>
       </div>
     </header>

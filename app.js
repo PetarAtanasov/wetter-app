@@ -112,6 +112,8 @@ const TEXTE = {
     leer: "Bitte gib einen Ort ein.",
     keinInternet: "Keine Verbindung zum Wetter-Server. Bitte prüfe dein Internet.",
     server: "Der Server antwortet nicht. Bitte später nochmal versuchen.",
+    vorschlaege: "Vorschläge",
+    plz: "PLZ",                      // zum Vorlesen: "Kaisten, PLZ 5082, Aargau"
     favoriten: "Favoriten",
     favorit: "Favorit",              // Stern-Knopf (gedrückt = ist Favorit)
     favNeu: (name) => `${name} ist jetzt ein Favorit.`,
@@ -164,6 +166,8 @@ const TEXTE = {
     leer: "Veuillez saisir un lieu.",
     keinInternet: "Pas de connexion au serveur météo. Vérifiez votre connexion Internet.",
     server: "Le serveur ne répond pas. Veuillez réessayer plus tard.",
+    vorschlaege: "Suggestions",
+    plz: "NPA",                      // numéro postal d'acheminement
     favoriten: "Favoris",
     favorit: "Favori",
     favNeu: (name) => `${name} a été ajouté aux favoris.`,
@@ -215,6 +219,8 @@ const TEXTE = {
     leer: "Inserisci una località.",
     keinInternet: "Nessuna connessione al server meteo. Controlla la connessione Internet.",
     server: "Il server non risponde. Riprova più tardi.",
+    vorschlaege: "Suggerimenti",
+    plz: "NPA",                      // numero postale di avviamento
     favoriten: "Preferiti",
     favorit: "Preferito",
     favNeu: (name) => `${name} è stato aggiunto ai preferiti.`,
@@ -250,6 +256,7 @@ const detailsZeile = document.getElementById("details-zeile");
 const tageListe = document.getElementById("vorhersage");
 const sprachKnoepfe = document.querySelectorAll("[data-sprache]");
 const ansichtKnoepfe = document.querySelectorAll("[data-ansicht]");
+const vorschlagListe = document.getElementById("vorschlaege");
 const favoritenNav = document.getElementById("favoriten");
 const favoritenListe = document.getElementById("favoriten-liste");
 const sternKnopf = document.getElementById("stern-knopf");
@@ -312,14 +319,34 @@ function gross(wort) {
   return wort.charAt(0).toUpperCase() + wort.slice(1);
 }
 
-// Datum -> "Di., 10. Nov." / "Mar. 10 nov." / "Mar 10 nov"
-function kurzesDatum(datum) {
-  return gross(datum.toLocaleDateString(text().locale, { weekday: "short", day: "numeric", month: "short" }));
+// Datum kurz schreiben, mit einheitlichen Punkten in allen Sprachen.
+// Der Browser kürzt jede Sprache anders: Deutsch "Fr., 27. Nov." aber nur "Fr",
+// Italienisch ganz ohne Punkte ("ven 27 nov"). Darum setzen wir selbst einen Punkt
+// hinter jedes GEKÜRZTE Wort. Ungekürzte Wörter ("Mai", "Juli") bleiben ohne Punkt.
+function mitPunkten(datum, optionen) {
+  const locale = text().locale;
+  // Die langen Namen zum Vergleichen: "Freitag", "November"
+  const lang = {
+    weekday: datum.toLocaleDateString(locale, { weekday: "long" }),
+    month: datum.toLocaleDateString(locale, { month: "long" }),
+  };
+  return new Intl.DateTimeFormat(locale, optionen).formatToParts(datum)
+    .map((teil) => {
+      const gekuerzt = (teil.type === "weekday" || teil.type === "month")
+        && teil.value !== lang[teil.type] && !teil.value.endsWith(".");
+      return gekuerzt ? teil.value + "." : teil.value;
+    })
+    .join("");
 }
 
-// Datum -> "Di" / "Mar." / "Mar" (für die Tageszeilen)
+// Datum -> "Di., 10. Nov." / "Mar. 10 nov." / "Mar. 10 nov."
+function kurzesDatum(datum) {
+  return gross(mitPunkten(datum, { weekday: "short", day: "numeric", month: "short" }));
+}
+
+// Datum -> "Di." / "Mar." / "Mar." (für die Tageszeilen)
 function kurzerTag(datum) {
-  return gross(datum.toLocaleDateString(text().locale, { weekday: "short" }));
+  return gross(mitPunkten(datum, { weekday: "short" }));
 }
 
 // Datum -> "Dienstag, 10. November" (zum Vorlesen)
@@ -1065,8 +1092,7 @@ function zeigeOfflineHinweis(wetter) {
     const zeit = t.uhr(uhrzeit(wetter.current.time));
     let datum = "";
     if (!sindVonHeute(wetter)) {
-      datum = datumAus(wetter.current.time.slice(0, 10))
-        .toLocaleDateString(t.locale, { day: "numeric", month: "short" });
+      datum = mitPunkten(datumAus(wetter.current.time.slice(0, 10)), { day: "numeric", month: "short" });
     }
     offlineHinweis.textContent = t.offline(zeit, datum);
     offlineHinweis.hidden = false;
@@ -1306,6 +1332,7 @@ function setzeSprache(neu) {
   } catch (fehler) {
     // Speicher blockiert: die Wahl gilt dann nur bis zum Neuladen
   }
+  schliesseVorschlaege(); // Vorschläge sind noch in der alten Sprache
   if (gesuchterOrt) holeSuchNamen(gesuchterOrt);
   eigeneOrte.forEach(holeSuchNamen);
   beschrifteSeite();
@@ -1358,7 +1385,9 @@ function setzeSucht(aktiv) {
   }
 }
 
-async function suche(eingegeben) {
+// eingegeben = der Text aus dem Feld. vorgabe = ein schon gewählter Vorschlag
+// (dann muss der Ort nicht mehr gesucht werden).
+async function suche(eingegeben, vorgabe = null) {
   anfrageNummer++;                 // neue Anfrage = neue Nummer
   const nummer = anfrageNummer;    // die merken wir uns für diese Suche
   const art = ansicht;             // Städte-Ansicht sucht Städte, Berge-Ansicht Berge
@@ -1369,7 +1398,7 @@ async function suche(eingegeben) {
   let bekannt;
   let wetter = null;
   try {
-    treffer = await sucheOrtInDerSchweiz(eingegeben);
+    treffer = vorgabe || await sucheOrtInDerSchweiz(eingegeben);
     const liste = art === "berg" ? BERGE : STAEDTE;
     // Auf der Karte? Oder schon ein eigener Ort (Favorit)?
     bekannt = liste.find((ort) => istGleicherOrt(ort, treffer))
@@ -1407,9 +1436,174 @@ async function suche(eingegeben) {
   ueberschrift.focus({ preventScroll: true });
 }
 
+// 17b) Vorschläge beim Tippen: "Kais" -> Kaisten 5082 Aargau, Kaiseraugst 4303 ...
+// Ab 3 Zeichen (Open-Meteo findet mit 2 Zeichen nur exakte Namen).
+// Man kann auch eine PLZ tippen, z.B. "5082".
+const VORSCHLAG_AB = 3;
+const VORSCHLAG_MAX = 6;
+let vorschlaege = [];      // die Treffer, die gerade in der Liste stehen
+let markiert = -1;         // mit den Pfeiltasten markierter Vorschlag (-1 = keiner)
+let vorschlagTimer = null;
+let vorschlagNummer = 0;   // wie bei der Suche: alte Antworten ignorieren
+
+// "Kanton Aargau" / "Canton d'Argovie" / "Cantone Argovia" -> "Aargau" / "Argovie" / "Argovia"
+function kurzerKanton(admin1) {
+  if (!admin1) return "";
+  return admin1.replace(/^(Kanton|Canton|Cantone)\s+(de\s+|du\s+|des\s+|d['’]|di\s+|del\s+|dei\s+|della\s+|dello\s+|dell['’])?/i, "");
+}
+
+// Postleitzahl für die Liste. Hat ein Ort viele (Zürich: 35), zeigen wir den Bereich.
+// Wurde eine PLZ getippt, die dazugehört, zeigen wir genau diese.
+function plzText(treffer, eingegeben) {
+  const plzListe = (treffer.postcodes || []).filter((plz) => /^\d{4}$/.test(plz)).sort();
+  if (plzListe.length === 0) return "";
+  if (plzListe.includes(eingegeben)) return eingegeben;
+  if (plzListe.length === 1) return plzListe[0];
+  return `${plzListe[0]}–${plzListe[plzListe.length - 1]}`;
+}
+
+// Mehrere Orte zum getippten Text holen (nur Schweiz, in der aktuellen Sprache)
+async function holeVorschlaege(eingegeben) {
+  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(eingegeben)}`
+    + `&countryCode=CH&count=12&language=${sprache}`;
+  const antwort = await holeAntwort(url);
+  const daten = await antwort.json();
+  let liste = daten.results || [];
+  // Städte-Ansicht: nur bewohnte Orte (Dörfer, Städte). Berge-Ansicht: auch Gipfel und Pässe.
+  if (ansicht === "stadt") {
+    liste = liste.filter((treffer) => (treffer.feature_code || "").startsWith("PPL"));
+  }
+  return liste.slice(0, VORSCHLAG_MAX);
+}
+
+function schliesseVorschlaege() {
+  clearTimeout(vorschlagTimer);
+  vorschlagNummer++; // eine noch laufende Anfrage gilt nicht mehr
+  vorschlaege = [];
+  markiert = -1;
+  vorschlagListe.textContent = "";
+  vorschlagListe.hidden = true;
+  eingabe.setAttribute("aria-expanded", "false");
+  eingabe.removeAttribute("aria-activedescendant");
+}
+
+// Die Liste zeichnen. Der getippte Anfang wird fett: "**Kais**ten".
+function zeigeVorschlaege(liste, eingegeben) {
+  vorschlaege = liste;
+  markiert = -1;
+  vorschlagListe.textContent = "";
+  eingabe.removeAttribute("aria-activedescendant");
+  if (liste.length === 0) {
+    vorschlagListe.hidden = true;
+    eingabe.setAttribute("aria-expanded", "false");
+    return;
+  }
+  liste.forEach((treffer, i) => {
+    const eintrag = document.createElement("li");
+    eintrag.id = `vorschlag-${i}`;
+    eintrag.className = "vorschlag";
+    eintrag.setAttribute("role", "option");
+    eintrag.setAttribute("aria-selected", "false");
+
+    const name = neuesSpan("vorschlag-name", "");
+    const gleich = treffer.name.toLowerCase().startsWith(eingegeben.toLowerCase());
+    if (gleich) {
+      const fett = document.createElement("strong");
+      fett.textContent = treffer.name.slice(0, eingegeben.length);
+      name.append(fett, treffer.name.slice(eingegeben.length));
+    } else {
+      name.textContent = treffer.name;
+    }
+    const plz = plzText(treffer, eingegeben);
+    const kanton = kurzerKanton(treffer.admin1);
+    eintrag.append(name, neuesSpan("vorschlag-plz", plz), neuesSpan("vorschlag-kanton", kanton));
+    // Vorlesen: "Kaisten, PLZ 5082, Aargau"
+    eintrag.setAttribute("aria-label", [treffer.name, plz && `${text().plz} ${plz}`, kanton].filter(Boolean).join(", "));
+
+    // mousedown statt click: so verliert das Eingabefeld den Fokus nicht
+    eintrag.addEventListener("mousedown", (event) => {
+      event.preventDefault();
+      waehleVorschlag(i);
+    });
+    vorschlagListe.append(eintrag);
+  });
+  vorschlagListe.hidden = false;
+  eingabe.setAttribute("aria-expanded", "true");
+}
+
+// Mit den Pfeiltasten einen Vorschlag markieren
+function markiereVorschlag(index) {
+  const eintraege = vorschlagListe.querySelectorAll(".vorschlag");
+  markiert = index;
+  eintraege.forEach((eintrag, i) => {
+    eintrag.setAttribute("aria-selected", i === index ? "true" : "false");
+  });
+  if (index >= 0) {
+    eingabe.setAttribute("aria-activedescendant", eintraege[index].id);
+    eintraege[index].scrollIntoView({ block: "nearest" });
+  } else {
+    eingabe.removeAttribute("aria-activedescendant");
+  }
+}
+
+// Einen Vorschlag öffnen: wie eine Suche, nur ohne nochmal zu suchen
+function waehleVorschlag(index) {
+  const treffer = vorschlaege[index];
+  if (!treffer) return;
+  schliesseVorschlaege();
+  suche(treffer.name, treffer);
+}
+
+// Beim Tippen: kurz warten (250 ms), dann Vorschläge holen.
+// So schicken wir nicht bei jedem Buchstaben eine Anfrage.
+eingabe.addEventListener("input", () => {
+  const eingegeben = eingabe.value.trim();
+  clearTimeout(vorschlagTimer);
+  if (eingegeben.length < VORSCHLAG_AB) {
+    schliesseVorschlaege();
+    return;
+  }
+  vorschlagTimer = setTimeout(async () => {
+    vorschlagNummer++;
+    const nummer = vorschlagNummer;
+    let liste;
+    try {
+      liste = await holeVorschlaege(eingegeben);
+    } catch (fehler) {
+      return; // still: Enter / Lupe zeigt dann die richtige Fehlermeldung
+    }
+    // Inzwischen weitergetippt oder geschlossen? Dann nichts zeigen.
+    if (nummer !== vorschlagNummer || eingabe.value.trim() !== eingegeben) return;
+    zeigeVorschlaege(liste, eingegeben);
+  }, 250);
+});
+
+// Tastatur: Pfeil runter/hoch = markieren, Enter = öffnen, Escape = Liste zu
+eingabe.addEventListener("keydown", (event) => {
+  if (vorschlagListe.hidden) return;
+  const anzahl = vorschlaege.length;
+  if (event.key === "ArrowDown") {
+    event.preventDefault();
+    markiereVorschlag((markiert + 1) % anzahl);
+  } else if (event.key === "ArrowUp") {
+    event.preventDefault();
+    markiereVorschlag(markiert <= 0 ? anzahl - 1 : markiert - 1);
+  } else if (event.key === "Enter" && markiert >= 0) {
+    event.preventDefault(); // nicht das Formular abschicken
+    waehleVorschlag(markiert);
+  } else if (event.key === "Escape") {
+    event.preventDefault();
+    schliesseVorschlaege();
+  }
+});
+
+// Feld verlassen (z.B. Klick auf die Karte): Liste zu
+eingabe.addEventListener("blur", schliesseVorschlaege);
+
 // Enter oder Klick auf die Lupe
 formular.addEventListener("submit", (event) => {
   event.preventDefault(); // verhindert, dass die Seite neu lädt
+  schliesseVorschlaege(); // ohne gewählten Vorschlag: der beste Treffer
   const eingegeben = eingabe.value.trim();
   if (eingegeben === "") {
     anfrageNummer++; // laufende ältere Suchen verwerfen

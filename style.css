@@ -632,6 +632,75 @@ body[data-wetter="nebel"] .wetter-effekt::after {
   cursor: pointer;
 }
 
+/* --- Vorschläge beim Tippen: schweben unter dem Suchfeld --- */
+.vorschlaege {
+  position: absolute;
+  top: calc(100% + var(--a1));
+  right: 0;
+  z-index: 10;                      /* über der Karte */
+  /* Breiter als das Suchfeld (ragt nach links über "Städte / Berge"),
+     damit "Buchs AG" und "Buchs SG" ganz zu lesen sind.
+     48px = Abstände links und rechts vom Panel (Handy). */
+  width: min(360px, calc(100vw - 48px));
+  max-height: min(320px, 60vh);
+  margin: 0;
+  padding: var(--a1);
+  overflow-y: auto;
+  list-style: none;
+  background: var(--blase);
+  border: 1px solid var(--linie);
+  border-radius: var(--radius-zeile);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  scrollbar-width: thin;
+}
+
+/* Ein Vorschlag: Name · PLZ ........ Kanton */
+.vorschlag {
+  display: flex;
+  align-items: baseline;
+  gap: var(--a2);
+  min-height: 44px;                 /* gut zu treffen mit dem Finger */
+  padding: 11px var(--a3);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.vorschlag:hover,
+.vorschlag[aria-selected="true"] {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.vorschlag-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Der getippte Anfang ("Kais") fett */
+.vorschlag-name strong {
+  font-weight: 700;
+}
+
+.vorschlag-plz {
+  flex-shrink: 0;
+  color: var(--text-leise);
+}
+
+.vorschlag-kanton {
+  flex-shrink: 3;                   /* wird eng: zuerst der Kanton kürzer, nicht der Name */
+  min-width: 0;
+  margin-left: auto;
+  padding-left: var(--a2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  color: var(--text-leise);
+}
+
 /* Während der Suche: Lupe blass */
 .suche.sucht .such-knopf {
   opacity: 0.5;
@@ -1457,6 +1526,7 @@ body[data-wetter="nebel"] .wetter-effekt::after {
   .suche {
     flex: 0 1 280px;
   }
+
 
   /* Zwei Spalten: Karte (Rest, ca. 60 %) | Detail (380px) */
   .inhalt {
