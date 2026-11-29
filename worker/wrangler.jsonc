@@ -20,8 +20,9 @@
     // Nur diese Webseiten dürfen den Worker aus dem Browser aufrufen (CORS).
     "ALLOWED_ORIGINS": "https://petaratanasov.github.io,http://localhost:8080",
     "MODEL": "claude-haiku-5-5",
-    // "1" = Übungsmodus ohne echte KI (kostet nichts). Später "0".
-    "MOCK": "1",
+    // "0" = echte KI (Claude). "1" = Übungsmodus ohne KI (kostet nichts).
+    // Lokal ohne ANTHROPIC_API_KEY läuft automatisch der Übungsmodus.
+    "MOCK": "0",
     "MAX_PRO_STUNDE": "20",
     "MAX_PRO_TAG": "300"
   }

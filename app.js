@@ -1772,7 +1772,7 @@ function starteOfflineApp() {
 //
 // Adresse des Workers. Leer = der Assistent ist ausgeschaltet (Knopf versteckt).
 // Nach dem Deploy hier die Adresse eintragen, z.B. "https://wetter-ski-assistent.<name>.workers.dev".
-const ASSISTENT_URL = "";
+const ASSISTENT_URL = "https://wetter-ski-assistent.wetter-ski-assistent.workers.dev";
 // Nur zum Entwickeln auf dem eigenen Computer: localStorage "assistentUrl" (z.B. http://localhost:8787)
 function assistentAdresse() {
   if (location.hostname === "localhost" || location.hostname === "127.0.0.1") {

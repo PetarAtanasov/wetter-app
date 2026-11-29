@@ -84,7 +84,9 @@ function anzeigeEingabe(eingabe) {
 // Die Agent-Schleife. eingabe = { frage, lang, verlauf }, sende = SSE-Sender aus index.js
 export async function fuehreAgentAus(eingabe, env, sende) {
   const client = new Anthropic({
-    apiKey: env.ANTHROPIC_API_KEY,
+    // trim(): beim Einfügen unter Windows rutscht leicht ein unsichtbarer
+    // Zeilenumbruch oder ein Leerzeichen mit – das wäre ein ungültiger Header.
+    apiKey: String(env.ANTHROPIC_API_KEY).trim(),
     maxRetries: 1,        // einmal neu versuchen bei 429/5xx, dann aufgeben
     timeout: 30 * 1000,   // höchstens 30 Sekunden pro Anfrage an Claude
   });
@@ -114,6 +116,11 @@ export async function fuehreAgentAus(eingabe, env, sende) {
         messages: nachrichten,
       });
     } catch (fehler) {
+      // Für die Fehlersuche (npx wrangler tail): nur der HTTP-Status der API,
+      // nie die Frage, nie der Schlüssel.
+      if (fehler instanceof Anthropic.APIError) {
+        console.error("Claude-API-Fehler, Status", fehler.status);
+      }
       // Fehler von Claude nach Art unterscheiden (nicht nach dem Meldungstext)
       if (fehler instanceof Anthropic.RateLimitError || fehler instanceof Anthropic.OverloadedError) {
         await sende("error", { code: "ueberlastet" });

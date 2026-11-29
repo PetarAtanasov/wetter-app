@@ -59,9 +59,10 @@ async function bearbeite(request, env, ctx) {
     return vorabpruefung(request, env);
   }
 
-  // --- Gesundheitscheck: zeigt nur, dass der Worker läuft ---
+  // --- Gesundheitscheck: zeigt, dass der Worker läuft und in welchem Modus.
+  //     "modus" verrät nur echt/mock, NIE den Schlüssel selbst. ---
   if (url.pathname === "/health" && request.method === "GET") {
-    return json({ ok: true }, 200, corsHeader(request, env));
+    return json({ ok: true, modus: istMock(env) ? "mock" : "echt" }, 200, corsHeader(request, env));
   }
 
   // --- Der eigentliche Chat ---
@@ -355,11 +356,15 @@ function macheSender(writer) {
   };
 }
 
-// Entscheidet: Übungsmodus (Mock) oder später die echte KI.
+// Übungsmodus, wenn MOCK = "1" oder wenn kein (oder ein leerer) Schlüssel gesetzt ist
+function istMock(env) {
+  return env.MOCK === "1" || !(typeof env.ANTHROPIC_API_KEY === "string" && env.ANTHROPIC_API_KEY.trim());
+}
+
+// Entscheidet: Übungsmodus (Mock) oder die echte KI.
 async function arbeite(eingabe, env, sende, writer) {
   try {
-    const mock = env.MOCK === "1" || !env.ANTHROPIC_API_KEY;
-    if (mock) {
+    if (istMock(env)) {
       await mockAblauf(eingabe, sende);
     } else {
       // Die echte Agent-Schleife: Claude ruft selbst die Tools auf (src/agent.js)
