@@ -13,7 +13,7 @@
 // - du ein Icon, das Manifest oder favicon.svg änderst, oder
 // - du sicher alles frisch laden willst.
 // Beim Hochzählen wird der alte Speicher dieser App automatisch gelöscht.
-const VERSION = "wetter-v2";
+const VERSION = "wetter-v3";        // v3: neue Datei orte.js
 const HUELLE = `${VERSION}-huelle`;  // App-Hülle: HTML, CSS, JS, Icons
 // v2: die Anfragen haben jetzt auch "hourly" (Temperatur-Kurve). Die alten
 // Antworten passen nicht mehr und werden so beim Aktivieren gelöscht.
@@ -27,6 +27,7 @@ const DATEIEN = [
   "./",
   "./index.html",
   "./style.css",
+  "./orte.js",
   "./app.js",
   "./manifest.webmanifest",
   "./favicon.svg",
@@ -37,7 +38,7 @@ const DATEIEN = [
 ];
 
 // Diese Dateien gehören zusammen (gleiche Version): immer zuerst frisch holen
-const KERN = ["./", "./index.html", "./style.css", "./app.js"]
+const KERN = ["./", "./index.html", "./style.css", "./orte.js", "./app.js"]
   .map((datei) => new URL(datei, self.location).href);
 
 // 2) install: die App-Hülle einmal komplett speichern
