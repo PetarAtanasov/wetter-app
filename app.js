@@ -75,6 +75,7 @@ const TEXTE = {
     kurve: (tief, tiefUm, hoch, hochUm) => `Temperaturverlauf: am kältesten ${tief} Grad um ${tiefUm}, am wärmsten ${hoch} Grad um ${hochUm}`,
     // KI-Ski-Assistent
     assiTitel: "Ski-Assistent",
+    assiTipp: "Frag die KI nach Skigebieten",
     assiKi: "KI-Assistent – Angaben ohne Gewähr",
     assiLabel: "Deine Frage",
     assiPlatzhalter: "Frag nach Skigebieten …",
@@ -157,6 +158,7 @@ const TEXTE = {
     favWeg: (name) => `${name} a été retiré des favoris.`,
     kurve: (tief, tiefUm, hoch, hochUm) => `Évolution de la température : minimum ${tief} degrés à ${tiefUm}, maximum ${hoch} degrés à ${hochUm}`,
     assiTitel: "Assistant ski",
+    assiTipp: "Demande à l’IA où skier",
     assiKi: "Assistant IA – sans garantie",
     assiLabel: "Ta question",
     assiPlatzhalter: "Pose une question sur les domaines skiables …",
@@ -239,6 +241,7 @@ const TEXTE = {
     favWeg: (name) => `${name} è stato rimosso dai preferiti.`,
     kurve: (tief, tiefUm, hoch, hochUm) => `Andamento della temperatura: minima ${tief} gradi alle ${tiefUm}, massima ${hoch} gradi alle ${hochUm}`,
     assiTitel: "Assistente sci",
+    assiTipp: "Chiedi all’IA dove sciare",
     assiKi: "Assistente IA – senza garanzia",
     assiLabel: "La tua domanda",
     assiPlatzhalter: "Chiedi dei comprensori sciistici …",

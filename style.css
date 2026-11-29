@@ -1412,31 +1412,158 @@ body[data-wetter="nebel"] .wetter-effekt::after {
 }
 
 /* ===== 11b) KI-Ski-Assistent ===== */
-/* Knopf neben der Suche: gleich hoch und gleich gestaltet wie das Suchfeld */
+/* Die KI-Farben: Gletscher-Blau -> Violett -> Rosa (nur für den Assistenten) */
+:root {
+  --ki-1: #7dd3fc;
+  --ki-2: #a78bfa;
+  --ki-3: #f0abfc;
+}
+
+/* Der Winkel des Farbverlaufs als "echte" Eigenschaft, damit er sich
+   weich drehen lässt (Browser ohne @property zeigen einfach einen festen Verlauf) */
+@property --ki-winkel {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* Knopf neben der Suche: Glas innen, leuchtender Farbrand aussen, der langsam kreist.
+   Trick: zwei Hintergründe – der innere nur bis zum Rand (padding-box),
+   der bunte Verlauf darunter bis aussen (border-box), Rand selbst durchsichtig. */
 .assistent-knopf {
+  position: relative;
   flex-shrink: 0;
   width: 44px;
   height: 44px;
   display: grid;
   place-items: center;
   padding: 0;
-  color: var(--text);
-  background: var(--feld);
-  border: 1px solid var(--feld-rand);
-  border-radius: var(--radius-zeile);
+  color: #ffffff;
+  background:
+    linear-gradient(135deg, rgba(125, 211, 252, 0.22), rgba(167, 139, 250, 0.22)) padding-box,
+    linear-gradient(rgba(10, 16, 34, 0.55), rgba(10, 16, 34, 0.55)) padding-box,
+    conic-gradient(from var(--ki-winkel), var(--ki-1), var(--ki-2), var(--ki-3), var(--ki-1)) border-box;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(167, 139, 250, 0.28);
   cursor: pointer;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  animation: ki-kreisen 6s linear infinite;
+  transition: transform 150ms ease, box-shadow 200ms ease;
 }
 
-.assistent-knopf:hover,
+.assistent-knopf:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(167, 139, 250, 0.5), 0 0 0 4px rgba(167, 139, 250, 0.12);
+}
+
+.assistent-knopf:active {
+  transform: translateY(0) scale(0.96);
+}
+
+/* Fenster offen: Knopf wirkt "eingeschaltet" */
 .assistent-knopf[aria-expanded="true"] {
-  border-color: rgba(255, 255, 255, 0.5);
-  background: var(--zeile-hover);
+  background:
+    linear-gradient(135deg, rgba(125, 211, 252, 0.45), rgba(167, 139, 250, 0.45)) padding-box,
+    linear-gradient(rgba(10, 16, 34, 0.4), rgba(10, 16, 34, 0.4)) padding-box,
+    conic-gradient(from var(--ki-winkel), var(--ki-1), var(--ki-2), var(--ki-3), var(--ki-1)) border-box;
 }
 
 .assistent-knopf .ic {
   width: 22px;
   height: 22px;
+  filter: drop-shadow(0 0 6px rgba(240, 171, 252, 0.55));
+  animation: ki-funkeln 3s ease-in-out infinite;
+}
+
+/* Schild beim Drüberfahren: unter dem Knopf, rechtsbündig (der Knopf steht
+   am rechten Rand, so ragt das Schild nie aus dem Bildschirm) */
+.assistent-tipp {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: -2px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  padding: 7px 11px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: #ffffff;
+  background: var(--blase);
+  border: 1px solid rgba(167, 139, 250, 0.45);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  pointer-events: none;                 /* blockiert keine Klicks */
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+/* Kleine Spitze zum Knopf hin */
+.assistent-tipp::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  right: 17px;
+  width: 8px;
+  height: 8px;
+  background: var(--blase);
+  border-left: 1px solid rgba(167, 139, 250, 0.45);
+  border-top: 1px solid rgba(167, 139, 250, 0.45);
+  transform: rotate(45deg);
+}
+
+.assistent-tipp-ki {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--text-leise);
+}
+
+/* Zeigen: Maus drauf (nur Geräte mit echter Maus) oder Tastatur-Fokus.
+   Nicht, solange das Chat-Fenster offen ist. */
+@media (hover: hover) {
+  .assistent-knopf:hover:not([aria-expanded="true"]) .assistent-tipp {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 250ms;            /* kurz warten: kein Flackern beim Vorbeifahren */
+  }
+}
+
+.assistent-knopf:focus-visible:not([aria-expanded="true"]) .assistent-tipp {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes ki-kreisen {
+  to { --ki-winkel: 360deg; }
+}
+
+/* Die Funken "atmen" leicht */
+@keyframes ki-funkeln {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.08) rotate(8deg); }
+}
+
+/* Kleines Logo im Kopf des Chat-Fensters: gleiche Farben, ohne Bewegung */
+.assistent-logo {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--ki-1), var(--ki-2) 55%, var(--ki-3));
+  border-radius: 11px;
+  box-shadow: 0 4px 14px rgba(167, 139, 250, 0.35);
+}
+
+.assistent-logo .ic {
+  width: 20px;
+  height: 20px;
+  filter: drop-shadow(0 1px 1px rgba(30, 20, 70, 0.35));
 }
 
 /* Das Chat-Fenster: schwebt über der App, verändert das Layout nicht.
@@ -1459,7 +1586,7 @@ body[data-wetter="nebel"] .wetter-effekt::after {
 
 .assistent-kopf {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--a2);
   padding: var(--a3) var(--a2) var(--a2) var(--a4);
   border-bottom: 1px solid var(--linie);
@@ -1921,6 +2048,14 @@ body[data-wetter="nebel"] .wetter-effekt::after {
   .assi-punkte {
     animation: none;
     opacity: 0.8;
+  }
+
+  /* Weniger Bewegung: Farbrand und Funken stehen still */
+  .assistent-knopf,
+  .assistent-knopf .ic,
+  .assistent-tipp {
+    animation: none;
+    transition: none;
   }
 }
 

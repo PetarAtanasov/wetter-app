@@ -79,10 +79,12 @@
     <symbol id="i-stern" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
       <path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/>
     </symbol>
-    <!-- Sprechblase mit Funken (KI-Assistent) -->
-    <symbol id="i-assistent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M20 12.5a7.5 7.5 0 0 1-11 6.63L4 20.5l1.37-4.5A7.5 7.5 0 1 1 20 12.5z"/>
-      <path d="M12.5 9v4M10.5 11h4"/>
+    <!-- KI-Funken: ein grosser und zwei kleine Sterne (das übliche Zeichen für KI).
+         Gefüllt statt Linie, damit sie auch klein klar leuchten. -->
+    <symbol id="i-assistent" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M10 3.2c.55 4.45 2.75 6.65 7.2 7.2-4.45.55-6.65 2.75-7.2 7.2-.55-4.45-2.75-6.65-7.2-7.2 4.45-.55 6.65-2.75 7.2-7.2z"/>
+      <path d="M18.4 13.6c.25 1.95 1.2 2.9 3.1 3.1-1.9.25-2.85 1.2-3.1 3.1-.25-1.9-1.2-2.85-3.1-3.1 1.9-.2 2.85-1.15 3.1-3.1z"/>
+      <circle cx="18.6" cy="4.6" r="1.25"/>
     </symbol>
     <!-- Häkchen (Schritt erledigt) -->
     <symbol id="i-haken" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -181,6 +183,12 @@
         <button id="assistent-knopf" type="button" class="assistent-knopf" aria-haspopup="dialog"
                 aria-expanded="false" aria-controls="assistent" aria-label="Ski-Assistent" data-text-label="assiTitel" hidden>
           <svg class="ic" aria-hidden="true"><use href="#i-assistent"/></svg>
+          <!-- Schild beim Drüberfahren (Maus) oder Tastatur-Fokus. aria-hidden:
+               der Screenreader liest schon das aria-label des Knopfs. -->
+          <span class="assistent-tipp" aria-hidden="true">
+            <span data-text="assiTitel">Ski-Assistent</span>
+            <span class="assistent-tipp-ki" data-text="assiTipp">Frag die KI nach Skigebieten</span>
+          </span>
         </button>
       </div>
     </header>
@@ -264,6 +272,10 @@
        Handy: fährt unten auf. Laptop: rechts unten. -->
   <section id="assistent" class="assistent" role="dialog" aria-labelledby="assistent-titel" hidden>
     <header class="assistent-kopf">
+      <!-- Dasselbe Funken-Zeichen wie auf dem Knopf -->
+      <span class="assistent-logo" aria-hidden="true">
+        <svg class="ic"><use href="#i-assistent"/></svg>
+      </span>
       <div class="assistent-titelblock">
         <h2 id="assistent-titel" class="assistent-titel" data-text="assiTitel">Ski-Assistent</h2>
         <!-- Klar sagen: das ist eine KI, ohne Gewähr -->
