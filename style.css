@@ -1411,6 +1411,338 @@ body[data-wetter="nebel"] .wetter-effekt::after {
   }
 }
 
+/* ===== 11b) KI-Ski-Assistent ===== */
+/* Knopf neben der Suche: gleich hoch und gleich gestaltet wie das Suchfeld */
+.assistent-knopf {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--text);
+  background: var(--feld);
+  border: 1px solid var(--feld-rand);
+  border-radius: var(--radius-zeile);
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.assistent-knopf:hover,
+.assistent-knopf[aria-expanded="true"] {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: var(--zeile-hover);
+}
+
+.assistent-knopf .ic {
+  width: 22px;
+  height: 22px;
+}
+
+/* Das Chat-Fenster: schwebt über der App, verändert das Layout nicht.
+   Handy: unten, fast volle Breite. Laptop: rechts unten (siehe unten). */
+.assistent {
+  position: fixed;
+  left: var(--a2);
+  right: var(--a2);
+  bottom: var(--a2);
+  z-index: 20;
+  height: min(78dvh, 640px);
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+  background: var(--blase);
+  border: 1px solid var(--linie);
+  border-radius: 16px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+}
+
+.assistent-kopf {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--a2);
+  padding: var(--a3) var(--a2) var(--a2) var(--a4);
+  border-bottom: 1px solid var(--linie);
+}
+
+.assistent-titelblock {
+  flex: 1;
+  min-width: 0;
+}
+
+.assistent-titel {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* "KI-Assistent – Angaben ohne Gewähr": immer sichtbar */
+.assistent-ki {
+  font-size: 0.75rem;
+  color: var(--text-leise);
+}
+
+.assistent-zu {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  margin: -6px 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.assistent-zu:hover {
+  background: var(--zeile-hover);
+}
+
+/* Der Verlauf scrollt, Kopf und Eingabe bleiben stehen */
+.assistent-verlauf {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--a4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--a3);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
+
+.assi-blase {
+  max-width: 92%;
+  padding: 10px 14px;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+
+.assi-frage {
+  align-self: flex-end;
+  background: rgba(255, 255, 255, 0.16);
+  border-bottom-right-radius: 4px;
+  white-space: pre-wrap;
+}
+
+.assi-antwort {
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--linie);
+  border-bottom-left-radius: 4px;
+}
+
+.assi-antwort p + p,
+.assi-antwort ul + p,
+.assi-antwort p + ul {
+  margin-top: var(--a2);
+}
+
+.assi-antwort ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+/* Beispiel-Fragen in der Begrüssung */
+.assi-beispiele {
+  display: flex;
+  flex-direction: column;
+  gap: var(--a2);
+  margin-top: var(--a3);
+}
+
+.assi-beispiel {
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  color: var(--text);
+  background: var(--zeile-hover);
+  border: 1px solid var(--linie);
+  border-radius: var(--radius-zeile);
+  cursor: pointer;
+}
+
+.assi-beispiel:hover {
+  background: var(--zeile-aktiv);
+}
+
+/* Die Schritte des Agents (live) */
+.assi-schritte {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: var(--text-leise);
+}
+
+.assi-schritt {
+  display: flex;
+  align-items: center;
+  gap: var(--a2);
+}
+
+.assi-schritt .ic {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.assi-schritt.ok .ic {
+  color: #8ee59b;                   /* grünes Häkchen: Kontrast auf Dunkel > 4.5:1 */
+}
+
+.assi-schritt.fehler .ic {
+  color: #ff9a8f;
+}
+
+/* "Denkt nach …" mit drei pulsierenden Punkten */
+.assi-status {
+  display: flex;
+  align-items: center;
+  gap: var(--a2);
+  margin-top: var(--a2);
+  font-size: 0.8125rem;
+  color: var(--text-leise);
+}
+
+.assi-punkte {
+  width: 22px;
+  height: 6px;
+  background:
+    radial-gradient(circle, #fff 2.5px, transparent 3px) 0 50% / 8px 6px no-repeat,
+    radial-gradient(circle, #fff 2.5px, transparent 3px) 8px 50% / 8px 6px no-repeat,
+    radial-gradient(circle, #fff 2.5px, transparent 3px) 16px 50% / 8px 6px no-repeat;
+  animation: assi-pulsieren 1.2s ease-in-out infinite;
+}
+
+@keyframes assi-pulsieren {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+/* Nach der Antwort: "Benutzte Tools (3)" zum Aufklappen */
+.assi-tools {
+  margin-bottom: var(--a2);
+  font-size: 0.8125rem;
+  color: var(--text-leise);
+}
+
+.assi-tools summary {
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.assi-tools .assi-schritte {
+  margin-top: 6px;
+}
+
+/* Gebiet in der Antwort: Knopf, der den Ort auf der Karte zeigt */
+.assi-ort {
+  display: inline;
+  padding: 0 4px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.12);
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.assi-ort:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.assi-fehler {
+  color: #ffb3aa;
+}
+
+/* Eingabe unten: Textfeld + Senden */
+.assistent-formular {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--a2);
+  padding: var(--a2) var(--a3);
+  border-top: 1px solid var(--linie);
+}
+
+.assistent-formular textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  max-height: calc(4 * 1.4em + 22px);   /* höchstens 4 Zeilen */
+  padding: 11px var(--a3);
+  font-family: inherit;
+  font-size: 16px;                      /* 16px: iPhone zoomt nicht hinein */
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--feld);
+  border: 1px solid var(--feld-rand);
+  border-radius: var(--radius-zeile);
+  resize: none;
+  overflow-y: hidden;                   /* Scrollleiste erst ab 4 Zeilen (app.js) */
+}
+
+.assistent-formular textarea::placeholder {
+  color: var(--text-leise);
+  opacity: 1;
+}
+
+.assistent-senden {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: #111111;
+  background: #ffffff;
+  border: 0;
+  border-radius: var(--radius-zeile);
+  cursor: pointer;
+}
+
+.assistent-senden:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+/* Datenschutz-Hinweis und Quellenangabe */
+.assistent-fuss {
+  padding: 0 var(--a4) var(--a3);
+  font-size: 0.6875rem;                 /* 11px */
+  line-height: 1.4;
+  color: var(--text-leise);
+}
+
+.assistent-fuss a {
+  color: var(--text);
+}
+
+/* Laptop: rechts unten, feste Breite */
+@media (min-width: 900px) {
+  /* Höhe so, dass Suchfeld und Chat-Knopf oben frei bleiben (180px Abstand) */
+  .assistent {
+    left: auto;
+    right: var(--a5);
+    bottom: var(--a5);
+    width: 400px;
+    height: min(560px, calc(100dvh - 180px));
+    min-height: 360px;
+  }
+}
+
 /* ===== 12) Schwebende Meldung (nimmt keinen Platz ein) ===== */
 .blasen {
   position: fixed;
@@ -1584,6 +1916,11 @@ body[data-wetter="nebel"] .wetter-effekt::after {
   .tag,
   .suche input {
     transition: none;
+  }
+
+  .assi-punkte {
+    animation: none;
+    opacity: 0.8;
   }
 }
 

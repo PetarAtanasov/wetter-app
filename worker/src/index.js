@@ -27,6 +27,9 @@ const MAX_VERLAUF_TEXT = 2000;
 const ERLAUBTE_SPRACHEN = ["de", "fr", "it"];
 const ERLAUBTE_ROLLEN = ["user", "assistant"];
 
+// Die echte Agent-Schleife mit Claude (Schritt 4)
+import { fuehreAgentAus } from "./agent.js";
+
 // Diese Header bekommt JEDE Antwort.
 const SICHERHEITS_HEADER = {
   "X-Content-Type-Options": "nosniff", // Browser soll den Typ nicht raten
@@ -359,12 +362,8 @@ async function arbeite(eingabe, env, sende, writer) {
     if (mock) {
       await mockAblauf(eingabe, sende);
     } else {
-      // TODO Schritt 4: Hier kommt die echte Agent-Schleife hin.
-      //  - Claude (env.MODEL) mit env.ANTHROPIC_API_KEY aufrufen
-      //  - Tools list_resorts, get_resort_forecast, compare_resorts anbieten
-      //  - Jeden Tool-Aufruf mit sende("tool", { name, eingabe, zusammenfassung }) zeigen
-      //  - Am Ende sende("answer", { text })
-      await sende("error", { code: "noch_nicht_fertig" });
+      // Die echte Agent-Schleife: Claude ruft selbst die Tools auf (src/agent.js)
+      await fuehreAgentAus(eingabe, env, sende);
     }
     await sende("done", {});
   } catch {
@@ -410,25 +409,30 @@ const MOCK_TEXTE = {
   },
 };
 
+// Gleiches Event-Format wie die echte Agent-Schleife (src/agent.js):
+//   status { schritt }, tool { id, name, eingabe }, tool_fertig { id, ok }, answer { text }
+// Der Browser übersetzt die Schritte selbst in die gewählte Sprache.
 async function mockAblauf(eingabe, sende) {
   const t = MOCK_TEXTE[eingabe.lang];
 
-  await sende("status", { text: t.status });
+  await sende("status", { schritt: "denkt" });
+  await pause(500);
+
+  await sende("tool", { id: "mock_1", name: "list_resorts", eingabe: { stadt: "Zürich", max_km: 150 } });
+  await pause(700);
+  await sende("tool_fertig", { id: "mock_1", ok: true });
+  await sende("status", { schritt: "denkt" });
   await pause(400);
 
   await sende("tool", {
-    name: "list_resorts",
-    eingabe: { nahe: "Zürich", max_km: 150 },
-    zusammenfassung: "3 Skigebiete in der Nähe von Zürich gefunden",
-  });
-  await pause(600);
-
-  await sende("tool", {
+    id: "mock_2",
     name: "compare_resorts",
-    eingabe: { ids: ["berg-engelberg", "berg-andermatt", "berg-flumserberg"] },
-    zusammenfassung: "Neuschnee, Wind und Temperatur verglichen",
+    eingabe: { gebiete: ["Engelberg", "Andermatt", "Flumserberg"] },
   });
-  await pause(600);
+  await pause(900);
+  await sende("tool_fertig", { id: "mock_2", ok: true });
+  await sende("status", { schritt: "denkt" });
+  await pause(500);
 
   await sende("answer", { text: t.antwort });
 }

@@ -13,7 +13,7 @@
 // - du ein Icon, das Manifest oder favicon.svg änderst, oder
 // - du sicher alles frisch laden willst.
 // Beim Hochzählen wird der alte Speicher dieser App automatisch gelöscht.
-const VERSION = "wetter-v3";        // v3: neue Datei orte.js
+const VERSION = "wetter-v4";        // v4: neue Datei datenschutz.html
 const HUELLE = `${VERSION}-huelle`;  // App-Hülle: HTML, CSS, JS, Icons
 // v2: die Anfragen haben jetzt auch "hourly" (Temperatur-Kurve). Die alten
 // Antworten passen nicht mehr und werden so beim Aktivieren gelöscht.
@@ -29,6 +29,7 @@ const DATEIEN = [
   "./style.css",
   "./orte.js",
   "./app.js",
+  "./datenschutz.html",
   "./manifest.webmanifest",
   "./favicon.svg",
   "./icons/icon-192.png",
@@ -38,7 +39,7 @@ const DATEIEN = [
 ];
 
 // Diese Dateien gehören zusammen (gleiche Version): immer zuerst frisch holen
-const KERN = ["./", "./index.html", "./style.css", "./orte.js", "./app.js"]
+const KERN = ["./", "./index.html", "./style.css", "./orte.js", "./app.js", "./datenschutz.html"]
   .map((datei) => new URL(datei, self.location).href);
 
 // 2) install: die App-Hülle einmal komplett speichern
@@ -95,8 +96,12 @@ async function markiert(gespeichert) {
 // Offline oder zu langsam: die gespeicherte Version.
 async function kernDatei(anfrage) {
   const cache = await caches.open(HUELLE);
-  // Seitenaufruf (z.B. ".../wetter-app/#bern"): immer die Startseite
-  const schluessel = anfrage.mode === "navigate" ? "./" : anfrage;
+  // Seitenaufruf der App (".../wetter-app/", ".../index.html", auch mit #bern): die Startseite.
+  // Andere Seiten (z.B. datenschutz.html) unter ihrer eigenen Adresse speichern,
+  // sonst würde offline statt der App die Datenschutzseite erscheinen.
+  const pfad = new URL(anfrage.url).pathname;
+  const istStartseite = pfad.endsWith("/") || pfad.endsWith("/index.html");
+  const schluessel = anfrage.mode === "navigate" && istStartseite ? "./" : new URL(anfrage.url).origin + pfad;
   try {
     // "no-cache": beim Server nachfragen, ob es etwas Neues gibt
     const antwort = await fetch(anfrage.url, { cache: "no-cache", signal: AbortSignal.timeout(WARTEN_HUELLE) });

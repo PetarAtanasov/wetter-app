@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Datenschutz – Wetter Schweiz</title>
+  <meta name="theme-color" content="#12305a">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0;
+      padding: 32px 16px 48px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      color: #ffffff;
+      background: linear-gradient(160deg, #12305a, #071739) fixed;
+    }
+    main { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 4px; }
+    h2 { font-size: 1.125rem; margin: 32px 0 8px; }
+    h3 { font-size: 1rem; margin: 20px 0 4px; }
+    p, ul { margin: 0 0 12px; }
+    ul { padding-left: 1.2em; }
+    a { color: #ffffff; }
+    .leise { color: rgba(255, 255, 255, 0.8); }
+    .zurueck { display: inline-block; margin-bottom: 24px; }
+    .sprachen { margin: 8px 0 24px; }
+    hr { border: 0; border-top: 1px solid rgba(255, 255, 255, 0.14); margin: 40px 0; }
+    :focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="zurueck" href="./">← Zurück zur App</a>
+    <h1>Datenschutzerklärung</h1>
+    <p class="leise">Wetter Schweiz · Stand: 29. November 2026</p>
+    <p class="sprachen leise">Deutsch · <a href="#fr" lang="fr">Français</a> · <a href="#it" lang="it">Italiano</a></p>
+
+    <h2>1. Wer ist verantwortlich?</h2>
+    <p>Diese App ist ein privates, nicht-kommerzielles Lernprojekt. Verantwortlich ist der Betreiber des
+      GitHub-Projekts <a href="https://github.com/PetarAtanasov/wetter-app">PetarAtanasov/wetter-app</a>.
+      Kontakt: über die <a href="https://github.com/PetarAtanasov/wetter-app/issues">Issues des Projekts</a>.</p>
+
+    <h2>2. Kurz zusammengefasst</h2>
+    <ul>
+      <li>Kein Konto, keine Cookies, kein Tracking, keine Werbung.</li>
+      <li>Sprache und Favoriten bleiben nur in deinem Browser.</li>
+      <li>Für das Wetter werden nur Koordinaten bzw. der gesuchte Ortsname an Open-Meteo gesendet.</li>
+      <li>Fragen an den KI-Ski-Assistenten werden zur Beantwortung an Anthropic (Claude) gesendet. Wir speichern weder Fragen noch Antworten.</li>
+    </ul>
+
+    <h2>3. Hosting (GitHub Pages)</h2>
+    <p>Die App liegt bei GitHub Pages (GitHub Inc., USA). Beim Aufruf verarbeitet GitHub technisch notwendige Daten wie deine IP-Adresse,
+      um die Seite auszuliefern. Siehe <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.</p>
+
+    <h2>4. Wetterdaten (Open-Meteo)</h2>
+    <p>Dein Browser fragt die Wetterdaten direkt bei <a href="https://open-meteo.com/">Open-Meteo.com</a> ab. Dabei werden die Koordinaten der Orte
+      und bei der Suche der eingegebene Ortsname übertragen; Open-Meteo sieht dabei technisch deine IP-Adresse.
+      Siehe <a href="https://open-meteo.com/en/terms#privacy">Datenschutz bei Open-Meteo</a>.
+      Wetterdaten: Open-Meteo.com, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+
+    <h2>5. Speicherung auf deinem Gerät</h2>
+    <p>Die App speichert im Speicher deines Browsers (localStorage) nur die gewählte Sprache und deine Favoriten. Für den Offline-Modus legt sie
+      eine Kopie der App-Dateien und der zuletzt geladenen Wetterdaten ab. Diese Daten verlassen dein Gerät nicht. Du kannst sie jederzeit in den
+      Browser-Einstellungen („Websitedaten löschen“) entfernen.</p>
+
+    <h2>6. KI-Ski-Assistent</h2>
+    <h3>Was wird gesendet?</h3>
+    <p>Wenn du eine Frage stellst, sendet die App deine Frage, die eingestellte Sprache und die letzten Nachrichten dieses Chats (nur Text, für Folgefragen)
+      an unseren Server bei Cloudflare (Cloudflare Workers). Dieser leitet sie an die KI-Schnittstelle von Anthropic (Claude) weiter, damit eine Antwort erzeugt wird.
+      Für die Wetterdaten fragt der Server Open-Meteo ab.</p>
+    <h3>Was wird gespeichert?</h3>
+    <ul>
+      <li>Wir speichern und protokollieren <strong>keine</strong> Fragen und <strong>keine</strong> Antworten. Nach dem Schliessen der Seite ist der Chat weg.</li>
+      <li>Zum Schutz vor Missbrauch zählen wir Anfragen (höchstens 20 pro Stunde). Dafür verwenden wir nicht deine IP-Adresse, sondern nur einen
+        verschlüsselten Fingerabdruck (SHA-256 mit geheimem Zusatz), aus dem man die IP-Adresse nicht zurückrechnen kann. Er wird nach spätestens
+        2 Stunden automatisch gelöscht. Zusätzlich gibt es einen Tageszähler ohne Personenbezug.</li>
+    </ul>
+    <h3>Wer verarbeitet die Daten?</h3>
+    <ul>
+      <li><strong>Cloudflare</strong> (Cloudflare Inc., USA) betreibt den Server und verarbeitet dabei technisch deine IP-Adresse.
+        Siehe <a href="https://www.cloudflare.com/privacypolicy/">Datenschutz bei Cloudflare</a>.</li>
+      <li><strong>Anthropic</strong> (Anthropic PBC, USA) erzeugt die Antwort und verarbeitet deine Frage gemäss den eigenen Bestimmungen.
+        Siehe <a href="https://www.anthropic.com/legal/privacy">Datenschutz bei Anthropic</a>.</li>
+    </ul>
+    <p>Dabei werden Daten in die USA übermittelt. Bitte gib im Chat <strong>keine persönlichen Daten</strong> ein (Namen, Adressen, Telefonnummern usw.).</p>
+    <h3>KI-Hinweis</h3>
+    <p>Die Antworten werden automatisch von einer KI erzeugt und können falsch sein. Angaben ohne Gewähr. Schneehöhen sind Schätzungen eines Wettermodells,
+      kein offizieller Schneebericht. Ob Pisten und Lifte offen sind, erfährst du nur beim jeweiligen Skigebiet.</p>
+
+    <h2>7. Deine Rechte</h2>
+    <p>Du hast nach dem Schweizer Datenschutzgesetz (DSG) bzw. der DSGVO das Recht auf Auskunft, Berichtigung und Löschung. Da wir selbst keine
+      Daten über dich speichern, gibt es bei uns in der Regel nichts zu beauskunften. Bei Fragen melde dich über die oben genannte Kontaktmöglichkeit.</p>
+
+    <hr>
+
+    <section id="fr" lang="fr">
+      <h2>Protection des données (résumé)</h2>
+      <ul>
+        <li>Projet d’apprentissage privé et non commercial. Pas de compte, pas de cookies, pas de suivi.</li>
+        <li>La langue et les favoris restent uniquement dans ton navigateur.</li>
+        <li>Les données météo viennent d’<a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) ; seules les coordonnées ou le nom du lieu recherché sont transmis.</li>
+        <li>Les questions à l’assistant IA sont envoyées via notre serveur Cloudflare à Anthropic (Claude, États-Unis) pour générer la réponse.
+          Nous n’enregistrons ni questions ni réponses. Pour limiter les abus, nous utilisons seulement une empreinte chiffrée de l’adresse IP, effacée après 2 heures au plus.</li>
+        <li>Les réponses sont générées par une IA et peuvent être fausses : sans garantie. N’indique pas de données personnelles dans le chat.</li>
+      </ul>
+      <p>La version allemande ci-dessus fait foi.</p>
+    </section>
+
+    <section id="it" lang="it">
+      <h2>Protezione dei dati (sintesi)</h2>
+      <ul>
+        <li>Progetto di apprendimento privato e non commerciale. Nessun account, nessun cookie, nessun tracciamento.</li>
+        <li>La lingua e i preferiti restano solo nel tuo browser.</li>
+        <li>I dati meteo provengono da <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0); vengono trasmesse solo le coordinate o il nome della località cercata.</li>
+        <li>Le domande all’assistente IA vengono inviate tramite il nostro server Cloudflare ad Anthropic (Claude, USA) per generare la risposta.
+          Non salviamo né domande né risposte. Per limitare gli abusi usiamo solo un’impronta cifrata dell’indirizzo IP, cancellata al più tardi dopo 2 ore.</li>
+        <li>Le risposte sono generate da un’IA e possono essere errate: senza garanzia. Non inserire dati personali nella chat.</li>
+      </ul>
+      <p>Fa fede la versione tedesca qui sopra.</p>
+    </section>
+
+    <p><a href="./">← Zurück zur App</a></p>
+  </main>
+</body>
+</html>

@@ -73,6 +73,36 @@ const TEXTE = {
     favWeg: (name) => `${name} ist kein Favorit mehr.`,
     // Temperatur-Kurve zum Vorlesen
     kurve: (tief, tiefUm, hoch, hochUm) => `Temperaturverlauf: am kältesten ${tief} Grad um ${tiefUm}, am wärmsten ${hoch} Grad um ${hochUm}`,
+    // KI-Ski-Assistent
+    assiTitel: "Ski-Assistent",
+    assiKi: "KI-Assistent – Angaben ohne Gewähr",
+    assiLabel: "Deine Frage",
+    assiPlatzhalter: "Frag nach Skigebieten …",
+    senden: "Senden",
+    schliessen: "Schliessen",
+    assiIntro: "Hallo! Ich vergleiche Schnee und Wetter in Schweizer Skigebieten und empfehle dir eines. Zum Beispiel:",
+    assiBeispiele: [
+      "Wo kann ich diesen Samstag nahe Zürich am besten Ski fahren?",
+      "Wo gibt es morgen am meisten Neuschnee?",
+      "Laax oder Flumserberg am Sonntag?",
+    ],
+    assiDenkt: "Denkt nach …",
+    assiTools: (anzahl) => `Benutzte Tools (${anzahl})`,
+    toolListe: (stadt, km) => `Skigebiete suchen${stadt ? ` nahe ${stadt}` : ""}${km ? `, bis ${km} km` : ""}`,
+    toolWetter: (gebiet, datum) => `Wetter prüfen: ${gebiet}${datum ? `, ${datum}` : ""}`,
+    toolVergleich: (gebiete, datum) => `Vergleichen: ${gebiete}${datum ? ` (${datum})` : ""}`,
+    assiGekuerzt: "(Antwort gekürzt)",
+    assiDatenschutz: "Deine Frage wird zur Beantwortung an Anthropic (Claude) gesendet. Bitte keine persönlichen Daten eingeben.",
+    datenschutz: "Datenschutz",
+    quelle: "Wetterdaten: Open-Meteo.com",
+    assiFehler: {
+      limit: "Du hast das Limit erreicht. Bitte versuche es später nochmal.",
+      ueberlastet: "Der KI-Dienst ist gerade überlastet. Bitte gleich nochmal versuchen.",
+      offline: "Keine Verbindung zum Assistenten. Bitte prüfe dein Internet.",
+      ungueltig: "Die Frage ist zu lang oder ungültig (max. 500 Zeichen).",
+      abgelehnt: "Dazu kann ich leider nichts sagen.",
+      allgemein: "Etwas hat nicht geklappt. Bitte versuche es nochmal.",
+    },
     wetter: {
       klarTag: "Klarer Himmel", klarNacht: "Klar", leicht: "Leicht bewölkt", bewoelkt: "Bewölkt",
       nebel: "Nebel", niesel: "Nieselregen", regen: "Regen", schnee: "Schnee",
@@ -126,6 +156,35 @@ const TEXTE = {
     favNeu: (name) => `${name} a été ajouté aux favoris.`,
     favWeg: (name) => `${name} a été retiré des favoris.`,
     kurve: (tief, tiefUm, hoch, hochUm) => `Évolution de la température : minimum ${tief} degrés à ${tiefUm}, maximum ${hoch} degrés à ${hochUm}`,
+    assiTitel: "Assistant ski",
+    assiKi: "Assistant IA – sans garantie",
+    assiLabel: "Ta question",
+    assiPlatzhalter: "Pose une question sur les domaines skiables …",
+    senden: "Envoyer",
+    schliessen: "Fermer",
+    assiIntro: "Bonjour ! Je compare la neige et la météo des domaines skiables suisses et je t’en recommande un. Par exemple :",
+    assiBeispiele: [
+      "Où skier ce samedi près de Zurich ?",
+      "Où y aura-t-il le plus de neige fraîche demain ?",
+      "Laax ou Flumserberg dimanche ?",
+    ],
+    assiDenkt: "Réflexion …",
+    assiTools: (anzahl) => `Outils utilisés (${anzahl})`,
+    toolListe: (stadt, km) => `Recherche des domaines${stadt ? ` près de ${stadt}` : ""}${km ? `, jusqu’à ${km} km` : ""}`,
+    toolWetter: (gebiet, datum) => `Météo : ${gebiet}${datum ? `, ${datum}` : ""}`,
+    toolVergleich: (gebiete, datum) => `Comparaison : ${gebiete}${datum ? ` (${datum})` : ""}`,
+    assiGekuerzt: "(réponse abrégée)",
+    assiDatenschutz: "Ta question est envoyée à Anthropic (Claude) pour y répondre. Merci de ne pas saisir de données personnelles.",
+    datenschutz: "Protection des données",
+    quelle: "Données météo : Open-Meteo.com",
+    assiFehler: {
+      limit: "Tu as atteint la limite. Merci de réessayer plus tard.",
+      ueberlastet: "Le service IA est surchargé. Réessaie dans un instant.",
+      offline: "Pas de connexion à l’assistant. Vérifie ta connexion Internet.",
+      ungueltig: "La question est trop longue ou invalide (500 caractères max.).",
+      abgelehnt: "Je ne peux malheureusement pas répondre à cela.",
+      allgemein: "Quelque chose n’a pas fonctionné. Réessaie.",
+    },
     wetter: {
       klarTag: "Ciel dégagé", klarNacht: "Dégagé", leicht: "Peu nuageux", bewoelkt: "Nuageux",
       nebel: "Brouillard", niesel: "Bruine", regen: "Pluie", schnee: "Neige",
@@ -179,6 +238,35 @@ const TEXTE = {
     favNeu: (name) => `${name} è stato aggiunto ai preferiti.`,
     favWeg: (name) => `${name} è stato rimosso dai preferiti.`,
     kurve: (tief, tiefUm, hoch, hochUm) => `Andamento della temperatura: minima ${tief} gradi alle ${tiefUm}, massima ${hoch} gradi alle ${hochUm}`,
+    assiTitel: "Assistente sci",
+    assiKi: "Assistente IA – senza garanzia",
+    assiLabel: "La tua domanda",
+    assiPlatzhalter: "Chiedi dei comprensori sciistici …",
+    senden: "Invia",
+    schliessen: "Chiudi",
+    assiIntro: "Ciao! Confronto neve e meteo nei comprensori sciistici svizzeri e te ne consiglio uno. Per esempio:",
+    assiBeispiele: [
+      "Dove sciare questo sabato vicino a Zurigo?",
+      "Dove ci sarà più neve fresca domani?",
+      "Laax o Flumserberg domenica?",
+    ],
+    assiDenkt: "Sto pensando …",
+    assiTools: (anzahl) => `Strumenti usati (${anzahl})`,
+    toolListe: (stadt, km) => `Cerco comprensori${stadt ? ` vicino a ${stadt}` : ""}${km ? `, fino a ${km} km` : ""}`,
+    toolWetter: (gebiet, datum) => `Meteo: ${gebiet}${datum ? `, ${datum}` : ""}`,
+    toolVergleich: (gebiete, datum) => `Confronto: ${gebiete}${datum ? ` (${datum})` : ""}`,
+    assiGekuerzt: "(risposta abbreviata)",
+    assiDatenschutz: "La tua domanda viene inviata ad Anthropic (Claude) per la risposta. Non inserire dati personali.",
+    datenschutz: "Protezione dei dati",
+    quelle: "Dati meteo: Open-Meteo.com",
+    assiFehler: {
+      limit: "Hai raggiunto il limite. Riprova più tardi.",
+      ueberlastet: "Il servizio IA è sovraccarico. Riprova tra poco.",
+      offline: "Nessuna connessione all’assistente. Controlla la connessione Internet.",
+      ungueltig: "La domanda è troppo lunga o non valida (max. 500 caratteri).",
+      abgelehnt: "Purtroppo non posso rispondere a questo.",
+      allgemein: "Qualcosa non ha funzionato. Riprova.",
+    },
     wetter: {
       klarTag: "Cielo sereno", klarNacht: "Sereno", leicht: "Poco nuvoloso", bewoelkt: "Nuvoloso",
       nebel: "Nebbia", niesel: "Pioviggine", regen: "Pioggia", schnee: "Neve",
@@ -1271,6 +1359,7 @@ function beschrifteSeite() {
     element.setAttribute("aria-label", t[element.dataset.textLabel]);
   });
   eingabe.placeholder = t.platzhalter;
+  assiEingabe.placeholder = t.assiPlatzhalter;
   heuteDatum.textContent = kurzesDatum(new Date());
   sprachKnoepfe.forEach((knopf) => {
     knopf.setAttribute("aria-pressed", knopf.dataset.sprache === sprache ? "true" : "false");
@@ -1292,6 +1381,7 @@ function setzeSprache(neu) {
   zeigeAnsicht();
   fuelleKarte();
   zeigeDetail();
+  zeigeAssistentStart(); // Begrüssung und Beispiele in der neuen Sprache (nur wenn noch leer)
   // Eine offene Meldung ist noch in der alten Sprache: weg damit
   meldung.textContent = "";
 }
@@ -1669,6 +1759,345 @@ function starteOfflineApp() {
   });
 }
 
+// 19b) KI-Ski-Assistent (Chat)
+// Der Chat fragt unseren Cloudflare Worker. Der Worker hält den geheimen
+// API-Schlüssel und lässt Claude mit Tools Skigebiete vergleichen.
+// Der Browser bekommt die Antwort Stück für Stück (Server-Sent Events):
+//   status { schritt }       -> "Denkt nach …"
+//   tool { id, name, eingabe } -> ein neuer Schritt in der Liste
+//   tool_fertig { id, ok }   -> Häkchen am Schritt
+//   answer { text }          -> die Antwort (Gebiete als [[berg-laax]])
+//   error { code }           -> verständliche Fehlermeldung
+//   done                     -> fertig
+//
+// Adresse des Workers. Leer = der Assistent ist ausgeschaltet (Knopf versteckt).
+// Nach dem Deploy hier die Adresse eintragen, z.B. "https://wetter-ski-assistent.<name>.workers.dev".
+const ASSISTENT_URL = "";
+// Nur zum Entwickeln auf dem eigenen Computer: localStorage "assistentUrl" (z.B. http://localhost:8787)
+function assistentAdresse() {
+  if (location.hostname === "localhost" || location.hostname === "127.0.0.1") {
+    try {
+      const lokal = localStorage.getItem("assistentUrl");
+      if (lokal && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(lokal)) return lokal;
+    } catch (fehler) {
+      // Speicher blockiert: dann die feste Adresse
+    }
+  }
+  return ASSISTENT_URL;
+}
+
+const assiKnopf = document.getElementById("assistent-knopf");
+const assiFenster = document.getElementById("assistent");
+const assiZu = document.getElementById("assistent-zu");
+const assiVerlauf = document.getElementById("assistent-verlauf");
+const assiFormular = document.getElementById("assistent-formular");
+const assiEingabe = document.getElementById("assistent-eingabe");
+const assiSenden = document.getElementById("assistent-senden");
+const ASSI_MAX_ZEICHEN = 500;
+const ASSI_MAX_VERLAUF = 6;      // so viele Nachrichten (Text) schicken wir als Gedächtnis mit
+let assiGespraech = [];          // [{ rolle: "user"|"assistant", text }]
+let assiLaeuft = false;
+
+function oeffneAssistent() {
+  assiFenster.hidden = false;
+  assiKnopf.setAttribute("aria-expanded", "true");
+  zeigeAssistentStart();
+  assiEingabe.focus();
+}
+
+function schliesseAssistent() {
+  assiFenster.hidden = true;
+  assiKnopf.setAttribute("aria-expanded", "false");
+  assiKnopf.focus();
+}
+
+// Ganz nach unten scrollen (neueste Nachricht sichtbar)
+function assiNachUnten() {
+  assiVerlauf.scrollTop = assiVerlauf.scrollHeight;
+}
+
+// Begrüssung mit 3 Beispiel-Fragen. Nur solange noch nichts gefragt wurde.
+function zeigeAssistentStart() {
+  if (assiGespraech.length > 0 || assiLaeuft) return;
+  const t = text();
+  assiVerlauf.textContent = "";
+  const blase = document.createElement("div");
+  blase.className = "assi-blase assi-antwort";
+  blase.append(neuesSpan("", t.assiIntro));
+  const liste = document.createElement("div");
+  liste.className = "assi-beispiele";
+  t.assiBeispiele.forEach((beispiel) => {
+    const knopf = document.createElement("button");
+    knopf.type = "button";
+    knopf.className = "assi-beispiel";
+    knopf.textContent = beispiel;
+    knopf.addEventListener("click", () => stelleFrage(beispiel));
+    liste.append(knopf);
+  });
+  blase.append(liste);
+  assiVerlauf.append(blase);
+}
+
+// Ein Schritt des Agents als lesbarer Text in der aktuellen Sprache,
+// z.B. "Vergleichen: Laax, Stoos (Sa. 5. Dez.)"
+function toolText(name, eingabe) {
+  const t = text();
+  const e = eingabe && typeof eingabe === "object" ? eingabe : {};
+  const datum = typeof e.datum === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.datum) ? kurzesDatum(datumAus(e.datum)) : "";
+  const gebiete = Array.isArray(e.gebiete) ? e.gebiete.filter((g) => typeof g === "string").join(", ") : "";
+  if (name === "list_resorts") return t.toolListe(typeof e.stadt === "string" ? e.stadt : "", Number.isFinite(e.max_km) ? e.max_km : null);
+  if (name === "get_resort_forecast") return t.toolWetter(gebiete || "…", datum);
+  if (name === "compare_resorts") return t.toolVergleich(gebiete || "…", datum);
+  return String(name).slice(0, 40);
+}
+
+// Ein Stück Text mit **fett** und [[berg-id]] sicher in DOM-Knoten verwandeln.
+// Nur textContent, nie innerHTML: so kann die Antwort keinen Code in die Seite bringen.
+function antwortZeile(textStueck, ziel) {
+  const teile = textStueck.split(/(\*\*[^*]+\*\*|\[\[[a-z0-9-]{1,40}\]\])/g);
+  teile.forEach((teil) => {
+    if (!teil) return;
+    const fett = teil.match(/^\*\*([^*]+)\*\*$/);
+    const ortTreffer = teil.match(/^\[\[([a-z0-9-]{1,40})\]\]$/);
+    if (fett) {
+      // Fett kann selbst wieder ein [[ort]] enthalten
+      const stark = document.createElement("strong");
+      antwortZeile(fett[1], stark);
+      ziel.append(stark);
+    } else if (ortTreffer) {
+      const ort = findeOrt(ortTreffer[1]);
+      if (ort && ort.id !== SUCH_ID) {
+        // Knopf: zeigt den Ort auf der Karte
+        const knopf = document.createElement("button");
+        knopf.type = "button";
+        knopf.className = "assi-ort";
+        knopf.textContent = ortName(ort);
+        knopf.addEventListener("click", () => {
+          oeffne(ort.id);
+          // Handy: Fenster schliessen, damit man die Karte sieht
+          if (window.matchMedia("(max-width: 899.98px)").matches) schliesseAssistent();
+        });
+        ziel.append(knopf);
+      }
+      // Unbekannte id: einfach weglassen
+    } else {
+      ziel.append(teil);
+    }
+  });
+}
+
+// Die ganze Antwort: Absätze und Listen ("- ...")
+function zeigeAntwort(textGanz, ziel) {
+  let liste = null;
+  textGanz.split("\n").forEach((zeile) => {
+    const sauber = zeile.trim();
+    if (!sauber) {
+      liste = null;
+      return;
+    }
+    const punkt = sauber.match(/^[-•*]\s+(.*)$/);
+    if (punkt) {
+      if (!liste) {
+        liste = document.createElement("ul");
+        ziel.append(liste);
+      }
+      const eintrag = document.createElement("li");
+      antwortZeile(punkt[1], eintrag);
+      liste.append(eintrag);
+    } else {
+      liste = null;
+      const absatz = document.createElement("p");
+      antwortZeile(sauber, absatz);
+      ziel.append(absatz);
+    }
+  });
+}
+
+// Fehlercode vom Worker -> verständlicher Text
+function assiFehlerText(code) {
+  const f = text().assiFehler;
+  if (code === "limit") return f.limit;
+  if (code === "ueberlastet") return f.ueberlastet;
+  if (code === "keine_verbindung" || code === "offline") return f.offline;
+  if (["frage", "eingabe", "zu_gross", "verlauf", "json", "lang"].includes(code)) return f.ungueltig;
+  if (code === "abgelehnt") return f.abgelehnt;
+  return f.allgemein;
+}
+
+// Den Antwort-Strom lesen und jedes Event an "behandle" geben.
+// SSE-Format: "event: name\ndata: {...}\n\n"
+async function leseEvents(antwort, behandle) {
+  const leser = antwort.body.getReader();
+  const decoder = new TextDecoder();
+  let puffer = "";
+  for (;;) {
+    const { done, value } = await leser.read();
+    if (done) break;
+    puffer += decoder.decode(value, { stream: true });
+    let ende;
+    while ((ende = puffer.indexOf("\n\n")) >= 0) {
+      const block = puffer.slice(0, ende);
+      puffer = puffer.slice(ende + 2);
+      let name = "message";
+      let daten = "";
+      block.split("\n").forEach((zeile) => {
+        if (zeile.startsWith("event:")) name = zeile.slice(6).trim();
+        else if (zeile.startsWith("data:")) daten += zeile.slice(5).trim();
+      });
+      let inhalt = {};
+      try {
+        inhalt = daten ? JSON.parse(daten) : {};
+      } catch (fehler) {
+        continue; // kaputtes Event: überspringen
+      }
+      behandle(name, inhalt);
+    }
+  }
+}
+
+// Eine Frage stellen
+async function stelleFrage(frageRoh) {
+  const frage = String(frageRoh).trim().slice(0, ASSI_MAX_ZEICHEN);
+  const adresse = assistentAdresse();
+  if (!frage || assiLaeuft || !adresse) return;
+  const t = text();
+  assiLaeuft = true;
+  assiSenden.disabled = true;
+  assiEingabe.value = "";
+  passeEingabeHoeheAn();
+
+  // Beim ersten Mal: die Begrüssung weg
+  if (assiGespraech.length === 0) assiVerlauf.textContent = "";
+
+  // Die Frage als eigene Blase
+  const frageBlase = document.createElement("div");
+  frageBlase.className = "assi-blase assi-frage";
+  frageBlase.textContent = frage;
+  assiVerlauf.append(frageBlase);
+
+  // Die Antwort-Blase: oben die Schritte, darunter die Antwort
+  const antwortBlase = document.createElement("div");
+  antwortBlase.className = "assi-blase assi-antwort";
+  antwortBlase.setAttribute("aria-busy", "true");
+  const schritte = document.createElement("ol");
+  schritte.className = "assi-schritte";
+  const status = document.createElement("p");
+  status.className = "assi-status";
+  status.append(neuesSpan("assi-punkte", ""), neuesSpan("", t.assiDenkt));
+  const inhalt = document.createElement("div");
+  inhalt.className = "assi-inhalt";
+  antwortBlase.append(schritte, status, inhalt);
+  assiVerlauf.append(antwortBlase);
+  assiNachUnten();
+
+  const schrittElemente = new Map();   // tool-id -> <li>
+  let antwortText = "";
+  let fehlerCode = null;
+
+  try {
+    const antwort = await fetch(adresse + "/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ frage, lang: sprache, verlauf: assiGespraech.slice(-ASSI_MAX_VERLAUF) }),
+      signal: AbortSignal.timeout(90 * 1000),
+    });
+    if (!antwort.ok || !antwort.body) {
+      // Fehler kommen als JSON { fehler: "code" }
+      let code = antwort.status === 429 ? "limit" : "allgemein";
+      try {
+        const daten = await antwort.json();
+        if (daten && typeof daten.fehler === "string") code = daten.fehler;
+      } catch (fehler) {
+        // keine JSON-Antwort
+      }
+      fehlerCode = code;
+    } else {
+      await leseEvents(antwort, (name, daten) => {
+        if (name === "tool" && typeof daten.id === "string") {
+          const eintrag = document.createElement("li");
+          eintrag.className = "assi-schritt";
+          eintrag.append(neuesIcon("i-lupe"), neuesSpan("", toolText(daten.name, daten.eingabe)));
+          schritte.append(eintrag);
+          schrittElemente.set(daten.id, eintrag);
+        } else if (name === "tool_fertig") {
+          const eintrag = schrittElemente.get(daten.id);
+          if (eintrag) {
+            eintrag.classList.add(daten.ok ? "ok" : "fehler");
+            setzeIcon(eintrag.querySelector("use"), daten.ok ? "i-haken" : "i-zu");
+          }
+        } else if (name === "answer" && typeof daten.text === "string") {
+          antwortText = daten.text.slice(0, 4000);
+          zeigeAntwort(antwortText, inhalt);
+          if (daten.gekuerzt) inhalt.append(neuesSpan("leise", t.assiGekuerzt));
+        } else if (name === "error") {
+          fehlerCode = typeof daten.code === "string" ? daten.code : "allgemein";
+        }
+        assiNachUnten();
+      });
+    }
+  } catch (fehler) {
+    fehlerCode = fehler instanceof TypeError || fehler.name === "TimeoutError" ? "offline" : "allgemein";
+  }
+
+  // Aufräumen: "Denkt nach" weg, Schritte zusammenklappen
+  status.remove();
+  antwortBlase.removeAttribute("aria-busy");
+  if (schritte.children.length > 0) {
+    const details = document.createElement("details");
+    details.className = "assi-tools";
+    const titel = document.createElement("summary");
+    titel.textContent = t.assiTools(schritte.children.length);
+    details.append(titel, schritte);
+    antwortBlase.prepend(details);
+  }
+  if (!antwortText) {
+    const meldungText = document.createElement("p");
+    meldungText.className = "assi-fehler";
+    meldungText.textContent = assiFehlerText(fehlerCode);
+    inhalt.append(meldungText);
+  } else {
+    // Gedächtnis für Folgefragen (nur Text)
+    assiGespraech.push({ rolle: "user", text: frage }, { rolle: "assistant", text: antwortText });
+    assiGespraech = assiGespraech.slice(-ASSI_MAX_VERLAUF);
+  }
+  assiNachUnten();
+  assiLaeuft = false;
+  assiSenden.disabled = false;
+  assiEingabe.focus();
+}
+
+// Eingabefeld wächst mit dem Text (höchstens 4 Zeilen, siehe style.css)
+function passeEingabeHoeheAn() {
+  assiEingabe.style.height = "auto";
+  // scrollHeight zählt den Rand (2 x 1px) nicht mit: darum + 2
+  const hoehe = assiEingabe.scrollHeight + 2;
+  assiEingabe.style.height = `${hoehe}px`;
+  // Ab der Höchsthöhe (4 Zeilen, siehe style.css) darf das Feld scrollen
+  assiEingabe.style.overflowY = hoehe > assiEingabe.clientHeight + 2 ? "auto" : "hidden";
+}
+
+function starteAssistent() {
+  if (!assistentAdresse()) return; // ohne Worker-Adresse: kein Assistent
+  assiKnopf.hidden = false;
+  assiKnopf.addEventListener("click", () => (assiFenster.hidden ? oeffneAssistent() : schliesseAssistent()));
+  assiZu.addEventListener("click", schliesseAssistent);
+  assiFenster.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") schliesseAssistent();
+  });
+  assiFormular.addEventListener("submit", (event) => {
+    event.preventDefault();
+    stelleFrage(assiEingabe.value);
+  });
+  // Enter = senden, Shift+Enter = neue Zeile
+  assiEingabe.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      stelleFrage(assiEingabe.value);
+    }
+  });
+  assiEingabe.addEventListener("input", passeEingabeHoeheAn);
+}
+
 // 20) Ereignisse und Start
 nochmalKnopf.addEventListener("click", () => ladeGruppe(ansicht)); // lädt die fehlende Gruppe
 updateKnopf.addEventListener("click", () => location.reload());
@@ -1700,3 +2129,4 @@ ladeGruppe("stadt");  // die Städte immer laden (macht nichts, wenn sie schon l
 if (favoriten.some((id) => BERGE.some((ort) => ort.id === id))) ladeGruppe("berg");
 eigeneOrte.forEach(ladeEigenenOrt);
 starteOfflineApp();
+starteAssistent();
