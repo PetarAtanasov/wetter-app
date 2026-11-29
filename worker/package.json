@@ -1,0 +1,17 @@
+{
+  "name": "wetter-ski-assistent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker für den KI-Ski-Assistenten der Wetter-App (Grundgerüst, Schritt 2)",
+  "scripts": {
+    "dev": "wrangler dev --var IP_SALZ:nur-lokal-test-salz",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.8.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.162.0"
+  }
+}

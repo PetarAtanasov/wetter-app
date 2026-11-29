@@ -1,0 +1,34 @@
+// Konfiguration für den Cloudflare Worker "wetter-ski-assistent".
+// Doku: https://developers.cloudflare.com/workers/wrangler/configuration/
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wetter-ski-assistent",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-13",
+
+  // KV-Speicher für das Rate-Limit (zählt Anfragen pro Stunde / pro Tag).
+  // Angelegt mit: npx wrangler kv namespace create RATE_LIMIT
+  // Die id ist kein Geheimnis, sie darf auf GitHub.
+  // Lokal (npx wrangler dev) wird KV auf deinem Computer simuliert
+  // (Ordner .wrangler/), der echte Speicher bleibt unberührt.
+  "kv_namespaces": [
+    { "binding": "RATE_LIMIT", "id": "226367b0da704482bb06f3ee1a3a888a" }
+  ],
+
+  // Öffentliche Einstellungen (keine Geheimnisse!).
+  "vars": {
+    // Nur diese Webseiten dürfen den Worker aus dem Browser aufrufen (CORS).
+    "ALLOWED_ORIGINS": "https://petaratanasov.github.io,http://localhost:8080",
+    "MODEL": "claude-haiku-5-5",
+    // "1" = Übungsmodus ohne echte KI (kostet nichts). Später "0".
+    "MOCK": "1",
+    "MAX_PRO_STUNDE": "20",
+    "MAX_PRO_TAG": "300"
+  }
+
+  // GEHEIMNISSE gehören NICHT in diese Datei (sie landet auf GitHub).
+  // Sie werden nur bei Cloudflare gespeichert:
+  //   npx wrangler secret put ANTHROPIC_API_KEY   (Schlüssel für Claude)
+  //   npx wrangler secret put IP_SALZ             (zufälliger Text für die IP-Hashes)
+  // Lokal zum Testen: npm run dev  (setzt ein harmloses Test-IP_SALZ per --var)
+}
