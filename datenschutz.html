@@ -41,7 +41,7 @@
     <p>Diese App ist ein privates, nicht-kommerzielles Lernprojekt
       (<a href="https://github.com/PetarAtanasov/wetter-app">PetarAtanasov/wetter-app</a>).</p>
     <p>Verantwortlich:<br>
-      Petar Petrov<br>
+      Petar Atanasov<br>
       E-Mail: <a href="mailto:petar.petrov@mail.ch">petar.petrov@mail.ch</a></p>
 
     <h2>2. Kurz zusammengefasst</h2>
@@ -76,7 +76,7 @@
     <ul>
       <li>Wir speichern und protokollieren <strong>keine</strong> Fragen und <strong>keine</strong> Antworten. Nach dem Schliessen der Seite ist der Chat weg.</li>
       <li>Zum Schutz vor Missbrauch zählen wir Anfragen (höchstens 20 pro Stunde). Dafür verwenden wir nicht deine IP-Adresse, sondern nur einen
-        verschlüsselten Fingerabdruck (SHA-256 mit geheimem Zusatz), aus dem man die IP-Adresse nicht zurückrechnen kann. Er wird nach spätestens
+        pseudonymisierten Fingerabdruck (Hash, SHA-256 mit geheimem Zusatz), aus dem man die IP-Adresse ohne den geheimen Zusatz nicht zurückrechnen kann. Er wird nach spätestens
         2 Stunden automatisch gelöscht. Zusätzlich gibt es einen Tageszähler ohne Personenbezug.</li>
     </ul>
     <h3>Wer verarbeitet die Daten?</h3>
@@ -91,22 +91,35 @@
     <p>Die Antworten werden automatisch von einer KI erzeugt und können falsch sein. Angaben ohne Gewähr. Schneehöhen sind Schätzungen eines Wettermodells,
       kein offizieller Schneebericht. Ob Pisten und Lifte offen sind, erfährst du nur beim jeweiligen Skigebiet.</p>
 
-    <h2>7. Deine Rechte</h2>
-    <p>Du hast nach dem Schweizer Datenschutzgesetz (DSG) bzw. der DSGVO das Recht auf Auskunft, Berichtigung und Löschung. Da wir selbst keine
-      Daten über dich speichern, gibt es bei uns in der Regel nichts zu beauskunften. Bei Fragen schreib an <a href="mailto:petar.petrov@mail.ch">petar.petrov@mail.ch</a>.</p>
+    <h2>7. Rechtsgrundlage</h2>
+    <p>Wir verarbeiten die oben beschriebenen Daten auf Grundlage unseres berechtigten Interesses (Art. 6 Abs. 1 lit. f DSGVO):
+      die App und den KI-Assistenten bereitzustellen und sie vor Missbrauch zu schützen (z. B. durch das Rate-Limit).
+      In der Schweiz bearbeiten wir die Daten nach den Grundsätzen des Datenschutzgesetzes (DSG).</p>
+
+    <h2>8. Deine Rechte</h2>
+    <p>Du hast nach dem Schweizer Datenschutzgesetz (DSG) bzw. der DSGVO das Recht auf Auskunft, Berichtigung und Löschung sowie das Recht,
+      der Verarbeitung deiner Daten zu widersprechen (Art. 21 DSGVO).</p>
+    <p>Ausserdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren: in der Schweiz beim Eidgenössischen Datenschutz- und
+      Öffentlichkeitsbeauftragten (<a href="https://www.edoeb.admin.ch/">EDÖB</a>), in der EU bei der Aufsichtsbehörde deines Wohnsitzlandes.</p>
+    <p>Da wir selbst keine Daten über dich speichern, gibt es bei uns in der Regel nichts zu beauskunften.
+      Bei Fragen schreib an <a href="mailto:petar.petrov@mail.ch">petar.petrov@mail.ch</a>.</p>
 
     <hr>
 
     <section id="fr" lang="fr">
       <h2>Protection des données (résumé)</h2>
       <ul>
-        <li>Projet d’apprentissage privé et non commercial. Responsable : Petar Petrov, <a href="mailto:petar.petrov@mail.ch">petar.petrov@mail.ch</a>.</li>
+        <li>Projet d’apprentissage privé et non commercial. Responsable : Petar Atanasov, <a href="mailto:petar.petrov@mail.ch">petar.petrov@mail.ch</a>.</li>
         <li>Pas de compte, pas de cookies, pas de suivi.</li>
         <li>La langue et les favoris restent uniquement dans ton navigateur.</li>
         <li>Les données météo viennent d’<a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) ; seules les coordonnées ou le nom du lieu recherché sont transmis.</li>
         <li>Les questions à l’assistant IA sont envoyées via notre serveur Cloudflare à Anthropic (Claude, États-Unis) pour générer la réponse.
-          Nous n’enregistrons ni questions ni réponses. Pour limiter les abus, nous utilisons seulement une empreinte chiffrée de l’adresse IP, effacée après 2 heures au plus.</li>
+          Nous n’enregistrons ni questions ni réponses. Pour limiter les abus, nous utilisons seulement une empreinte pseudonymisée de l’adresse IP
+          (hachage SHA-256 avec un complément secret), effacée après 2 heures au plus.</li>
         <li>Les réponses sont générées par une IA et peuvent être fausses : sans garantie. N’indique pas de données personnelles dans le chat.</li>
+        <li>Base juridique : notre intérêt légitime (art. 6, al. 1, let. f RGPD) à fournir l’application et à la protéger contre les abus ; en Suisse, selon les principes de la LPD.</li>
+        <li>Tes droits : accès, rectification, effacement et opposition au traitement (art. 21 RGPD). Tu peux aussi déposer une plainte auprès d’une autorité de contrôle :
+          en Suisse, le Préposé fédéral à la protection des données et à la transparence (<a href="https://www.edoeb.admin.ch/">PFPDT</a>), dans l’UE l’autorité de ton pays de résidence.</li>
       </ul>
       <p>La version allemande ci-dessus fait foi.</p>
     </section>
@@ -114,13 +127,17 @@
     <section id="it" lang="it">
       <h2>Protezione dei dati (sintesi)</h2>
       <ul>
-        <li>Progetto di apprendimento privato e non commerciale. Responsabile: Petar Petrov, <a href="mailto:petar.petrov@mail.ch">petar.petrov@mail.ch</a>.</li>
+        <li>Progetto di apprendimento privato e non commerciale. Responsabile: Petar Atanasov, <a href="mailto:petar.petrov@mail.ch">petar.petrov@mail.ch</a>.</li>
         <li>Nessun account, nessun cookie, nessun tracciamento.</li>
         <li>La lingua e i preferiti restano solo nel tuo browser.</li>
         <li>I dati meteo provengono da <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0); vengono trasmesse solo le coordinate o il nome della località cercata.</li>
         <li>Le domande all’assistente IA vengono inviate tramite il nostro server Cloudflare ad Anthropic (Claude, USA) per generare la risposta.
-          Non salviamo né domande né risposte. Per limitare gli abusi usiamo solo un’impronta cifrata dell’indirizzo IP, cancellata al più tardi dopo 2 ore.</li>
+          Non salviamo né domande né risposte. Per limitare gli abusi usiamo solo un’impronta pseudonimizzata dell’indirizzo IP
+          (hash SHA-256 con un’aggiunta segreta), cancellata al più tardi dopo 2 ore.</li>
         <li>Le risposte sono generate da un’IA e possono essere errate: senza garanzia. Non inserire dati personali nella chat.</li>
+        <li>Base giuridica: il nostro interesse legittimo (art. 6 par. 1 lett. f RGPD) a fornire l’app e a proteggerla dagli abusi; in Svizzera secondo i principi della LPD.</li>
+        <li>I tuoi diritti: accesso, rettifica, cancellazione e opposizione al trattamento (art. 21 RGPD). Puoi anche presentare reclamo a un’autorità di controllo:
+          in Svizzera l’Incaricato federale della protezione dei dati e della trasparenza (<a href="https://www.edoeb.admin.ch/">IFPDT</a>), nell’UE l’autorità del tuo paese di residenza.</li>
       </ul>
       <p>Fa fede la versione tedesca qui sopra.</p>
     </section>
