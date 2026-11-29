@@ -79,6 +79,23 @@
     <symbol id="i-stern" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
       <path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/>
     </symbol>
+    <!-- Sprechblase mit Funken (KI-Assistent) -->
+    <symbol id="i-assistent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 12.5a7.5 7.5 0 0 1-11 6.63L4 20.5l1.37-4.5A7.5 7.5 0 1 1 20 12.5z"/>
+      <path d="M12.5 9v4M10.5 11h4"/>
+    </symbol>
+    <!-- Häkchen (Schritt erledigt) -->
+    <symbol id="i-haken" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12.5l4.5 4.5L19 7.5"/>
+    </symbol>
+    <!-- Senden (Pfeil nach oben) -->
+    <symbol id="i-senden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 19V5M6 11l6-6 6 6"/>
+    </symbol>
+    <!-- Schliessen (X) -->
+    <symbol id="i-zu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 6l12 12M18 6L6 18"/>
+    </symbol>
     <!-- Lupe (Suchen) -->
     <symbol id="i-lupe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="10.5" cy="10.5" r="6.5"/>
@@ -158,6 +175,13 @@
                Schwebt über der Karte, nimmt keinen Platz ein. -->
           <ul id="vorschlaege" class="vorschlaege" role="listbox" aria-label="Vorschläge" data-text-label="vorschlaege" hidden></ul>
         </form>
+
+        <!-- Knopf für den KI-Ski-Assistenten. Versteckt, solange keine Worker-Adresse
+             eingetragen ist (ASSISTENT_URL in app.js). -->
+        <button id="assistent-knopf" type="button" class="assistent-knopf" aria-haspopup="dialog"
+                aria-expanded="false" aria-controls="assistent" aria-label="Ski-Assistent" data-text-label="assiTitel" hidden>
+          <svg class="ic" aria-hidden="true"><use href="#i-assistent"/></svg>
+        </button>
       </div>
     </header>
 
@@ -235,6 +259,39 @@
       </section>
     </div>
   </main>
+
+  <!-- KI-Ski-Assistent: schwebendes Fenster über der App (nimmt keinen Platz ein).
+       Handy: fährt unten auf. Laptop: rechts unten. -->
+  <section id="assistent" class="assistent" role="dialog" aria-labelledby="assistent-titel" hidden>
+    <header class="assistent-kopf">
+      <div class="assistent-titelblock">
+        <h2 id="assistent-titel" class="assistent-titel" data-text="assiTitel">Ski-Assistent</h2>
+        <!-- Klar sagen: das ist eine KI, ohne Gewähr -->
+        <p class="assistent-ki" data-text="assiKi">KI-Assistent – Angaben ohne Gewähr</p>
+      </div>
+      <button id="assistent-zu" type="button" class="assistent-zu" aria-label="Schliessen" data-text-label="schliessen">
+        <svg class="ic" aria-hidden="true"><use href="#i-zu"/></svg>
+      </button>
+    </header>
+
+    <!-- Der Chatverlauf. aria-live: neue Schritte und Antworten werden vorgelesen. -->
+    <div id="assistent-verlauf" class="assistent-verlauf" aria-live="polite"></div>
+
+    <form id="assistent-formular" class="assistent-formular">
+      <label for="assistent-eingabe" class="nur-vorlesen" data-text="assiLabel">Deine Frage</label>
+      <textarea id="assistent-eingabe" rows="1" maxlength="500" enterkeyhint="send" placeholder="Frag nach Skigebieten …"></textarea>
+      <button id="assistent-senden" type="submit" class="assistent-senden" aria-label="Senden" data-text-label="senden">
+        <svg class="ic" aria-hidden="true"><use href="#i-senden"/></svg>
+      </button>
+    </form>
+
+    <!-- Datenschutz und Quellenangabe -->
+    <p class="assistent-fuss">
+      <span data-text="assiDatenschutz">Deine Frage wird zur Beantwortung an Anthropic (Claude) gesendet. Bitte keine persönlichen Daten eingeben.</span>
+      <a href="datenschutz.html" data-text="datenschutz">Datenschutz</a> ·
+      <a href="https://open-meteo.com/" target="_blank" rel="noopener" data-text="quelle">Wetterdaten: Open-Meteo.com</a>
+    </p>
+  </section>
 
   <!-- Schwebende Meldung über dem Panel (nimmt keinen Platz ein).
        role="status": Screenreader lesen neue Meldungen automatisch vor. -->
